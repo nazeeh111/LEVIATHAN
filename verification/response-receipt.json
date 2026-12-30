@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "sha256": "453a289758e3fa423001fefcfda75c4d812deb8b6d88d68af65033d5a83d7913",
+  "designs": 135,
+  "selected": {
+    "steps": [
+      5,
+      6,
+      9
+    ],
+    "pairs": 43,
+    "distance": 4
+  },
+  "irregular_pairs": 38,
+  "irregular_distance": 3,
+  "check_pairs": 43,
+  "held_out_per_law": 167,
+  "unique_fault": [
+    0,
+    5
+  ]
+}

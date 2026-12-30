@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "source_sha256": "d8ea39ee00f9986e4bc4a68c33d7a71c4f910b17837a090096c6e1556bd4c2a2",
+  "proof_sha256": "a608bc1ff741e104b65dad84cc95d4b0eefc649d229fb8bb7d74d434c197599f",
+  "probe_m": [
+    -96,
+    138
+  ],
+  "observations": 46,
+  "window_s": [
+    -75,
+    -30
+  ],
+  "nontrivial": 46,
+  "eliminated": 18,
+  "smallest_projection_m": "0.03426675",
+  "residual_subsets": 268435456,
+  "candidate_pairs": 495,
+  "opposed_alternatives": 0,
+  "strict_separation_m": "0.030",
+  "robust_radius_m": "0.015"
+}

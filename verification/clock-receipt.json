@@ -1,0 +1,24 @@
+[
+  {
+    "example": 1,
+    "targets": 176,
+    "later_input": 132,
+    "stabilized": 124,
+    "stabilized_later_input": 93,
+    "lead_envelope_us": [
+      -3205277,
+      5005015
+    ]
+  },
+  {
+    "example": 2,
+    "targets": 232,
+    "later_input": 174,
+    "stabilized": 168,
+    "stabilized_later_input": 126,
+    "lead_envelope_us": [
+      -3404040,
+      5004435
+    ]
+  }
+]

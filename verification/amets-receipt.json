@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "sites": {
+    "amets_a": {
+      "eligible": 7398,
+      "scored": 7310,
+      "deadlines_checked": 36990,
+      "methods_scored": 36,
+      "eligible_onsets": 32
+    },
+    "amets_b": {
+      "eligible": 8272,
+      "scored": 8243,
+      "deadlines_checked": 41360,
+      "methods_scored": 36,
+      "eligible_onsets": 27
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Changing dynamics after optimizing a launch
+
+The ideal linear model now has three programs for the same incoming focused sea. Two upper witnesses approach the intervention limits. A third schedule has a wider margin. The original 250 ms command has already been tested on nine points at one resolution.
+
+Compare the unmodified field, the wide-margin schedule, the 28-pair schedule and the near-minimum cap schedule. Use the exact public decimal commands. Launch at −75 s, with the original travelling-wave initial potential, and evolve the nonlinear model through cubic order. Evaluate the same 24 m square during −18 to +18 s. Use 96 and 144 grid points per dimension and a step of 0.125 s. Reconstruct the dealiased field spectrally every 2 m within the square. Independently compare on-grid locations to an inverse transform. Count every threshold crossing of both the temporal range and the maximum complete wave. Survey the wider 25 by 25 grid with 24 m spacing at the same times. The earlier linear survey has a different window and time step.
+
+We want to know whether a small optimization margin will be lost under model error. Exceeding 8 m anywhere falsifies transfer of the strict range criterion in this solver at that resolution. Staying below only says the sampled tests passed. These are deterministic sensitivity checks and have no random error model. They cannot establish protection from a physical tank wave or an offshore sea.

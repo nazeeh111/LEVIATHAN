@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "assumed_min_gap": 20,
+  "results": {
+    "amets_b": {
+      "issues": 8272,
+      "min_gap": 28,
+      "wait_minutes": {
+        "0": 1143,
+        "1": 2,
+        "2": 38,
+        "3": 6918,
+        "5": 171
+      },
+      "total_wait": 21687,
+      "full_wait": 41360,
+      "same_as_fixed": 8272,
+      "same_as_immediate": 2138
+    },
+    "amets_a": {
+      "issues": 7398,
+      "min_gap": 27,
+      "wait_minutes": {
+        "0": 6267,
+        "5": 1131
+      },
+      "total_wait": 5655,
+      "full_wait": 36990,
+      "same_as_fixed": 7398,
+      "same_as_immediate": 7398
+    }
+  },
+  "source": "05b0a8f7ab73c85f207a8ae08279f104c94059751d92da122474a0598763cc94"
+}

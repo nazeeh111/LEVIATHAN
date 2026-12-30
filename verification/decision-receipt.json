@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "sha256": "a16c27730178f3244b79e50fcfa962e02358dc8f40a4781faedcd881b1874458",
+  "modes_sha256": "d8ea39ee00f9986e4bc4a68c33d7a71c4f910b17837a090096c6e1556bd4c2a2",
+  "floor_m_at_260ms": "8.000228941",
+  "independent_floor_m": "13.75312087",
+  "interpolation_m": "0.05171847",
+  "rules": {
+    "260": {
+      "words": 1024,
+      "checks": 1136,
+      "at_risk": 40,
+      "command": "A",
+      "grid_upper_m": "7.93307522",
+      "upper_m": "7.98479368",
+      "added_jitter_us": 853
+    },
+    "250": {
+      "words": 1024,
+      "checks": 1076,
+      "at_risk": 21,
+      "command": "C",
+      "grid_upper_m": "7.89640777",
+      "upper_m": "7.94812623",
+      "added_jitter_us": 2911
+    }
+  },
+  "ambiguous": [
+    {
+      "word": 0,
+      "pilot_m": [
+        "-2.33109641",
+        "-2.33109640"
+      ],
+      "height_m": [
+        "9.812873",
+        "9.812894"
+      ],
+      "square_upper_m": "10.04339665"
+    },
+    {
+      "word": 778,
+      "pilot_m": [
+        "-2.33938014",
+        "-2.33938013"
+      ],
+      "height_m": [
+        "4.869035",
+        "4.869055"
+      ],
+      "square_upper_m": "5.77621146"
+    }
+  ]
+}

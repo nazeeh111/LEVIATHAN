@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "source_sha256": "d8ea39ee00f9986e4bc4a68c33d7a71c4f910b17837a090096c6e1556bd4c2a2",
+  "witness_sha256": "0585cd823883ce78aeaa449a45a6c1ae9baee70ea27c5712893e1ac4146fe15c",
+  "min_changed_pairs_at_250ms": 28,
+  "floor_m_with_at_most_27": "8.011527419008",
+  "timing_lower_s": "0.194848860",
+  "timing_upper_s": "0.194848861",
+  "floor_m_by_branch": [
+    "8.000537828924",
+    "8.000000003226"
+  ],
+  "sparse": {
+    "upper_m": "7.980000000000",
+    "lower_m": "7.979400584265",
+    "samples": 34676,
+    "cells_by_depth": [
+      72,
+      108,
+      132,
+      112,
+      40
+    ]
+  },
+  "dense": {
+    "upper_m": "7.999999998000",
+    "lower_m": "7.999999993242",
+    "samples": 62323,
+    "cells_by_depth": [
+      72,
+      128,
+      144,
+      148,
+      148,
+      140,
+      144,
+      144,
+      144,
+      144,
+      144,
+      132,
+      88
+    ]
+  }
+}

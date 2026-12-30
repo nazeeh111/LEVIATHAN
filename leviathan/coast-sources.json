@@ -1,0 +1,30 @@
+{
+  "calo201601010000-201612312350correctedmasterdata.csv": {
+    "bytes": 1273224,
+    "sha256": "0178406cf79cbfa8a71f198226cbedc0b4613e57c7eb0f35f86983a45b0d3bc6",
+    "source": "network",
+    "station": "caloundra",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/caloundra/calo201601010000-201612312350correctedmasterdata.csv"
+  },
+  "caloundra-201304260000-201512312350.csv": {
+    "bytes": 3318954,
+    "sha256": "ba56a64b49a264ca168201ddeb5644dd047d0007b8a0136a3936d89b2a65130d",
+    "source": "network",
+    "station": "caloundra",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/caloundra/caloundra-201304260000-201512312350.csv"
+  },
+  "nmwb201601010000-201612312350correctedmasterdata.csv": {
+    "bytes": 1291280,
+    "sha256": "8ed3572295c730b79b5edee3132bb9a4caaec55fb1ba373236d30cec8b12f915",
+    "source": "network",
+    "station": "northmoretonbay",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/northmoretonbay/nmwb201601010000-201612312350correctedmasterdata.csv"
+  },
+  "north-moreton-bay-201004080000-201512312350.csv": {
+    "bytes": 6919942,
+    "sha256": "56b439b2c248dc5c99e75fe35e10c521fe289c3753f5dea9ce69dd39172b39cb",
+    "source": "network",
+    "station": "northmoretonbay",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/northmoretonbay/north-moreton-bay-201004080000-201512312350.csv"
+  }
+}

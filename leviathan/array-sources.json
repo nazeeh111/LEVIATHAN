@@ -1,0 +1,72 @@
+{
+  "ExampleData1_SWIFT22_SBG_12Sep2022_07_01.mat": {
+    "bytes": 789632,
+    "sha256": "ca67c4fe8e18897ce90ca7da1b0c3ec199dd4f730b1361aeee74f24def62d36a",
+    "source": "swift",
+    "station": "swift22",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData1/SWIFT22_SBG_12Sep2022_07_01.mat"
+  },
+  "ExampleData1_SWIFT23_SBG_12Sep2022_07_01.mat": {
+    "bytes": 786543,
+    "sha256": "44a582d5bfa42d7914296050b50399dae046957b62e7d4e7be661f8e2257f6dc",
+    "source": "swift",
+    "station": "swift23",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData1/SWIFT23_SBG_12Sep2022_07_01.mat"
+  },
+  "ExampleData1_SWIFT24_SBG_12Sep2022_07_01.mat": {
+    "bytes": 784986,
+    "sha256": "c860cb7e28ecd1ab0fd7ff7901559f4994071c4f4b9b66807fbbab86342ba1a9",
+    "source": "swift",
+    "station": "swift24",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData1/SWIFT24_SBG_12Sep2022_07_01.mat"
+  },
+  "ExampleData1_SWIFT25_SBG_12Sep2022_07_01.mat": {
+    "bytes": 788169,
+    "sha256": "76162fec601c68ee77ce656925bfe5ebc1b12d984743653d2544fbebd711bece",
+    "source": "swift",
+    "station": "swift25",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData1/SWIFT25_SBG_12Sep2022_07_01.mat"
+  },
+  "ExampleData1_processedData.mat": {
+    "bytes": 9673367,
+    "sha256": "b63e3fff55244893f3cb6196ab6e2d07d2c3248efb68a96d2b7cd50ca3c3ca80",
+    "source": "swift",
+    "station": "swift",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData1/processedData.mat"
+  },
+  "ExampleData2_SWIFT22_SBG_08Sep2022_21_01.mat": {
+    "bytes": 765764,
+    "sha256": "5e3a7bb343abb5be0fa054922df906ce96ece5d67e85a2dc710af74c32085bde",
+    "source": "swift",
+    "station": "swift22",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData2/SWIFT22_SBG_08Sep2022_21_01.mat"
+  },
+  "ExampleData2_SWIFT23_SBG_08Sep2022_21_01.mat": {
+    "bytes": 768956,
+    "sha256": "d3a20659b216cac51dddcb6292b76c2b5575acad51fe103a93bae3ed77a48231",
+    "source": "swift",
+    "station": "swift23",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData2/SWIFT23_SBG_08Sep2022_21_01.mat"
+  },
+  "ExampleData2_SWIFT24_SBG_08Sep2022_21_01.mat": {
+    "bytes": 772771,
+    "sha256": "c3e97f40fd66791f3735bbe2f095812022eaa0ac88d035ef1cd87823bf5ed412",
+    "source": "swift",
+    "station": "swift24",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData2/SWIFT24_SBG_08Sep2022_21_01.mat"
+  },
+  "ExampleData2_SWIFT25_SBG_08Sep2022_21_01.mat": {
+    "bytes": 772750,
+    "sha256": "3a7fc082d678be5832c5a5fd3ea4c3f19931c6ba59b84a3cbc420a63e51d18d3",
+    "source": "swift",
+    "station": "swift25",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData2/SWIFT25_SBG_08Sep2022_21_01.mat"
+  },
+  "ExampleData2_processedData.mat": {
+    "bytes": 10454866,
+    "sha256": "6544b715d04f6023bafa5fae360caa3f189ef79ebc65b0a534bb41c6eaec975b",
+    "source": "swift",
+    "station": "swift",
+    "url": "https://raw.githubusercontent.com/SASlabgroup/TheNextWave/40dfbaa22df000e56b558c2512d09d52c35f64ad/ExampleData2/processedData.mat"
+  }
+}

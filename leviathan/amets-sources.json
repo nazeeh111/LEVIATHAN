@@ -1,0 +1,16 @@
+{
+  "amets_berth_a_wave_buoy.csv": {
+    "bytes": 1737474,
+    "sha256": "9e5900defdfe6b96e2fa78c9aa291ffcdd4fa4512739e06bb9b0eb5a441c9053",
+    "source": "amets",
+    "station": "amets_a",
+    "url": "https://raw.githubusercontent.com/vitorhmf/irish-sea/7709eba2089842df3a910161bb3ef6dcadb7f4c2/data/wave_dataset/amets_berth_a_wave_buoy.csv"
+  },
+  "amets_berth_b_wave_buoy.csv": {
+    "bytes": 1762946,
+    "sha256": "e99dd42ab35df402ad4cd0c7bbfa89e2b0c1869e48e8a209c369b05bbe2197b6",
+    "source": "amets",
+    "station": "amets_b",
+    "url": "https://raw.githubusercontent.com/vitorhmf/irish-sea/7709eba2089842df3a910161bb3ef6dcadb7f4c2/data/wave_dataset/amets_berth_b_wave_buoy.csv"
+  }
+}

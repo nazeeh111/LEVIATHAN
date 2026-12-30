@@ -1,0 +1,12 @@
+# A challenge to the matched-phase assumption
+
+An independent reader of [the first power study](response.md) constructed a phase mismatch that imitates the proposed change in response. A biased experiment can pass every pair consistency check. This follow-up was designed with that counterexample known.
+
+## Proposed discrimination
+
+Repeat a single launch at fixed power, adding known phase masks without otherwise changing its unknown phase. At a spatial turning point of known intensity shape, the normalized acceleration is an unknown response plus a quadratic function of the first three phase derivatives. Use linear differences across masks to infer those derivatives, then subtract the quadratic phase term. Try to establish the smallest number of fixed masks that identifies the response for arbitrary smooth repeatable phase at this point.
+
+- Use the 21 intensity levels, real launch shape, dispersion, centered temporal stencil and two numerical resolutions in [the first plan](response-plan.md). Keep its two local media. First generate the deceptive phase using a cosine at twice the base frequency. Check whether all 43 planned contrasts and the real reference support the wrong rippled explanation within 0.003. Count inferred signs opposite the true saturating medium.
+- Challenge the response estimator with the deceptive medium and with unknown phases at every power in each medium. Phases combine sine at the first and second harmonics and cosine at twice the frequency, with independent coefficients between −0.2 and 0.2. Use fixed seeds 277 and 301. Include an arbitrary constant, which should cancel.
+- Choose four launches from a menu by worst error under a fixed bound on the normalized readouts. Include an unmasked launch. Choose the other masks from multiples of the three phase harmonics or their sums, with the sum of absolute coefficients bounded by 0.2 radian. Derive a prior bound on each nuisance derivative from the allowed phase family. Compare to the three single harmonics and an equal-spaced four-mask design with only one harmonic. Perform selection before exposing simulated answers.
+- Add measurement errors bounded by 0.001 to normalized accelerations. Check error propagation directly and challenge it with changed phase across repeats. Report the exact model result separately from the simulated and perturbed results. Include the cost in launches and the requirement of conjugate pairs for the centered stencil. No field or instrumental feasibility is assumed.

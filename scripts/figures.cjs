@@ -1,0 +1,343 @@
+// Regenerate the research figures from the embedded study and wave renderer.
+// Requires Node and sharp. No browser, external images or video capture.
+'use strict'
+const sharp = require('sharp')
+const { readFileSync, mkdirSync } = require('node:fs')
+const { resolve, join } = require('node:path')
+const web = resolve(__dirname, '../leviathan/web')
+const ocean = require(join(web, 'sea.js'))
+const study = JSON.parse(
+  readFileSync(join(web, 'evidence.js'), 'utf8').slice('const Study = '.length, -2),
+)
+const { sea } = study.results.twins
+const out = resolve(process.argv[2] || join(__dirname, '../docs/figures'))
+mkdirSync(out, { recursive: true })
+const ink = '#f8fafb',
+  dim = '#abb9c4',
+  teal = '#82e9d6',
+  dark = '#11161d',
+  line = '#334049'
+const style = 'font-family="Helvetica, Arial, sans-serif"'
+const text = (x, y, s, size = 20, color = dim, weight = 400, anchor = 'start') =>
+  '<text ' +
+  style +
+  ' x="' +
+  x +
+  '" y="' +
+  y +
+  '" font-size="' +
+  size +
+  '" font-weight="' +
+  weight +
+  '" text-anchor="' +
+  anchor +
+  '" fill="' +
+  color +
+  '">' +
+  s +
+  '</text>'
+const path = (d, color, width = 1, dash = '') =>
+  '<path d="' +
+  d +
+  '" fill="none" stroke="' +
+  color +
+  '" stroke-width="' +
+  width +
+  '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' +
+  (dash || 'none') +
+  '"/>'
+const rect = (x, y, w, h, fill) =>
+  '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"/>'
+const svg = (w, h, body) =>
+  Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+      w +
+      ' ' +
+      h +
+      '" width="' +
+      w +
+      '" height="' +
+      h +
+      '">' +
+      body +
+      '</svg>',
+  )
+const fixed = (n) => n.toFixed(2)
+const ruler = (x, y, scale) =>
+  path('M' + x + ' ' + y + 'v7h' + fixed(scale * 50) + 'v-7', ink, 2) +
+  text(x + scale * 50 + 10, y + 12, '50 m', 17, ink)
+async function seaSurface(signs, width, height, settings) {
+  const view = ocean.scene(sea, signs, width, height, settings)
+  const raw = { width, height, channels: 4 }
+  const bytes = Buffer.from(view.frame(0))
+  return { view, bytes, raw }
+}
+async function twins() {
+  const w = 1360,
+    h = 688
+  const overlays = []
+  let marks = ''
+  for (const [i, key] of ['a', 'b'].entries()) {
+    const x = 16 + 672 * i,
+      width = 656
+    const signs = ocean.signsFor(sea, i ? 1023 : 0)
+    const { view, bytes, raw } = await seaSurface(signs, width, 340, {
+      pitch: 0.58,
+      yaw: -0.52,
+      zoom: 0.91,
+      centerY: 30,
+    })
+    overlays.push({ input: bytes, raw, left: x, top: 84 })
+    const elevation = ocean.elevation(sea, signs, 0, sea.target, 0)
+    const [dx, dy] = view.project(0, sea.target, elevation)
+    const px = dx + x,
+      py = 84 + dy
+    const signal = ocean.trace(sea, signs, 0, sea.target, -18, 18)
+    const largest = ocean.largest(signal)
+    if (Math.abs(largest.height - study.results.twins[key].height) > 1e-7)
+      throw Error('Wave height disagreement')
+    const start = x + 52,
+      end = x + width - 19,
+      X = (t) => start + ((t + 18) * (end - start)) / 36,
+      Y = (y) => 530 - y * 12
+    const color = i ? ink : teal
+    marks += text(x + 14, 53, i ? 'Sea B   /   Reflection' : 'Sea A   /   Focus', 26, ink, 600)
+    marks += text(x + width - 16, 56, fixed(largest.height) + ' m', 40, color, 600, 'end')
+    marks +=
+      '<circle cx="' +
+      px +
+      '" cy="' +
+      py +
+      '" r="9" fill="' +
+      ink +
+      '" fill-opacity=".85" stroke="' +
+      dark +
+      '" stroke-width="3"/><circle cx="' +
+      px +
+      '" cy="' +
+      py +
+      '" r="3.8" fill="' +
+      dark +
+      '"/>'
+    marks += rect(x + 15, 374, 151, 36, '#101b23') + ruler(x + 26, 386, view.scale)
+    for (const level of [-5, 0, 5]) {
+      marks += path('M' + start + ' ' + Y(level) + 'H' + end, level === 0 ? '#596871' : line, 1)
+      marks += text(x + 37, Y(level) + 6, level > 0 ? '+' + level : level, 17, dim, 400, 'end')
+    }
+    marks += rect(X(largest.begin), 459, X(largest.end) - X(largest.begin), 142, '#24383e')
+    for (let t = -18; t <= 18; t += 9) {
+      marks += path('M' + X(t) + ' 459v142', t === 0 ? '#61717b' : line, 1, t === 0 ? '5 5' : '')
+      marks += text(X(t), 626, (t > 0 ? '+' : '') + t, 17, dim, 400, 'middle')
+    }
+    marks += path(
+      signal.map(([t, y], j) => (j ? 'L' : 'M') + fixed(X(t)) + ' ' + fixed(Y(y))).join(' '),
+      color,
+      3.5,
+    )
+  }
+  marks += text(28, 666, 'Target elevation (m)    /    Seconds from focus', 19, dim, 400)
+  marks += text(w - 28, 666, 'Linear simulation    /    10× vertical scale', 19, dim, 400, 'end')
+  marks += path('M680 21V628', line, 1)
+  overlays.push({ input: svg(w, h, marks), left: 0, top: 0 })
+  await sharp({ create: { width: w, height: h, channels: 4, background: dark } })
+    .composite(overlays)
+    .png()
+    .toFile(join(out, 'phase-twins.png'))
+  const single = await seaSurface(ocean.signsFor(sea, 0), 1000, 470, {})
+  await sharp(single.bytes, { raw: single.raw }).png().toFile(join(out, 'focus.png'))
+}
+async function decision() {
+  const p = study.checks.policy,
+    rule = study.checks.schedules.rules['260']
+  const data = p.pilots['260'].linear.readings
+  const original = study.results.twins.catalogue.ratios
+  const cut = Number(rule.cuts_m[0]),
+    err = Number(rule.uncertainty_m)
+  const w = 1380,
+    h = 742,
+    left = 96,
+    right = 1327,
+    top = 140,
+    bottom = 621
+  const lo = Math.floor(Math.min(...data)),
+    hi = Math.ceil(Math.max(...data))
+  const X = (v) => left + ((v - lo) / (hi - lo)) * (right - left),
+    Y = (v) => bottom - (v / 11) * (bottom - top)
+  let s = rect(0, 0, w, h, dark)
+  s += text(57, 65, 'One reading can guide the second launch', 35, ink, 600)
+  s += text(
+    57,
+    104,
+    'Each point is one of 1,024 linear seas. Its height shows the largest unmodified target wave.',
+    22,
+    dim,
+  )
+  s += rect(X(cut - err), top, X(cut + err) - X(cut - err), bottom - top, '#2c3740')
+  for (let y = 0; y <= 10; y += 2) {
+    s += path(
+      'M' + left + ' ' + Y(y) + 'H' + right,
+      y === 8 ? '#efc77d' : line,
+      1.4,
+      y === 8 ? '6 6' : '',
+    )
+    s += text(left - 16, Y(y) + 7, y + ' m', 19, y === 8 ? '#efc77d' : dim, 400, 'end')
+  }
+  for (let v = lo; v <= hi; v++) {
+    s += text(X(v), bottom + 32, v + ' m', 18, dim, 400, 'middle')
+    s += path('M' + X(v) + ' ' + bottom + 'v6', dim, 1.4)
+  }
+  s += path('M' + X(cut) + ' ' + top + 'V' + bottom, ink, 2, '4 6')
+  for (let i = 0; i < data.length; i++) {
+    const x = X(data[i]),
+      y = Y(4 * original[i])
+    const color = data[i] < cut - err ? '#f5b0b7' : data[i] > cut + err ? teal : '#f8f9fc'
+    s += '<circle cx="' + x + '" cy="' + y + '" r="3.2" fill="' + color + '" opacity=".67"/>'
+  }
+  for (const n of [0, 778]) {
+    const x = X(data[n]),
+      y = Y(4 * original[n])
+    const at = n === 0 ? y - 24 : y + 46
+    s +=
+      '<circle cx="' +
+      x +
+      '" cy="' +
+      y +
+      '" r="9" fill="' +
+      dark +
+      '" stroke="' +
+      ink +
+      '" stroke-width="3"/>'
+    s += path('M' + (x + 8) + ' ' + y + ' l76 ' + (at - y), ink, 1.7)
+    s += rect(x + 82, at - 19, 217, 34, dark)
+    s += text(x + 89, at + 6, '#' + n + '   /   ' + fixed(4 * original[n]) + ' m', 21, ink, 600)
+  }
+  s += text(left + 16, top + 34, 'Schedule B', 24, '#f5b0b7', 600)
+  s += text(X(cut) + 8, top + 34, '−2.725 m', 18, ink)
+  s += text(right - 18, top + 34, 'Schedule A', 24, teal, 600, 'end')
+  s += text(left, 703, 'True pilot elevation at −31 s', 23, ink, 600)
+  s += text(
+    right,
+    703,
+    'In the shaded band either schedule works at ±39 cm pilot error.',
+    20,
+    dim,
+    400,
+    'end',
+  )
+  await sharp(svg(w, h, s))
+    .png()
+    .toFile(join(out, 'decision.png'))
+}
+async function placement() {
+  const lab = require(join(web, 'atlas.js')),
+    mode = study.checks
+  const a = lab.calculate(sea, mode.menus)
+  const { pixels, hits } = lab.colors(a.radius, 0.55)
+  if (hits.length !== 13 || lab.colors(a.binary, 0.55).hits.length !== 1)
+    throw Error('Unexpected candidate count')
+  const w = 1360,
+    h = 820,
+    left = 91,
+    top = 123,
+    width = 1176,
+    height = 591
+  const X = (i) => left + (width * ((i % lab.width) + 0.5)) / lab.width
+  const Y = (i) => top + height * (1 - (Math.floor(i / lab.width) + 0.5) / lab.height)
+  const spot = a.sign,
+    x = X(spot),
+    y = Y(spot)
+  const image = await sharp(Buffer.from(pixels), {
+    raw: { width: lab.width, height: lab.height, channels: 4 },
+  })
+    .resize(width, height, { kernel: 'nearest', fit: 'fill' })
+    .png()
+    .toBuffer()
+  let marks = text(left, 54, 'Where can a reading change the launch?', 34, ink, 600)
+  marks += text(left, 92, '74,112 positions  /  linear model  /  target error ±55 cm', 22)
+  marks += text(left + width, 55, '13 sites     ·     1 works by sign', 23, teal, 600, 'end')
+  for (const v of [0, 144, 288, 432, 576]) {
+    const yy = Y(lab.index(0, v))
+    marks += text(left - 13, yy + 6, v, 18, dim, 400, 'end')
+  }
+  for (const v of [-576, -288, 0, 288, 573]) {
+    marks += text(
+      X(lab.index(v, 0)),
+      top + height + 29,
+      v < 0 ? '−' + Math.abs(v) : v,
+      18,
+      dim,
+      400,
+      'middle',
+    )
+  }
+  for (const i of hits) {
+    marks +=
+      '<circle cx="' +
+      X(i) +
+      '" cy="' +
+      Y(i) +
+      '" r="1.65" fill="#ffd479" stroke="#161616" stroke-width=".8"/>'
+  }
+  marks +=
+    '<circle cx="' + x + '" cy="' + y + '" r="17" stroke="#fff" stroke-width="2.4" fill="none"/>'
+  marks += path('M' + (x - 11) + ' ' + (y - 14) + ' l-42 -46 h-200', ink, 1.7)
+  marks += text(x - 60, y - 71, '(336, 408) m', 22, ink, 600, 'end')
+  marks += text(left, 793, 'East and north in metres. Brighter regions allow more error.', 20)
+  marks += text(
+    left + width,
+    793,
+    'Gold points pass the full-reading test.',
+    20,
+    '#ffd479',
+    500,
+    'end',
+  )
+  const a0 = 114,
+    y0 = 152
+  marks += rect(a0, y0, 301, 201, dark)
+  marks += text(a0 + 17, y0 + 32, 'The 13 sites', 21, ink, 600)
+  marks += text(a0 + 150, y0 + 32, '3 m spacing', 17, dim)
+  for (let y = 399; y <= 411; y += 3) {
+    for (let x = 333; x <= 339; x += 3) {
+      const i = lab.index(x, y),
+        cx = a0 + 40 + (x - 333) * 10,
+        cy = y0 + 60 + (411 - y) * 9
+      marks +=
+        '<circle cx="' +
+        cx +
+        '" cy="' +
+        cy +
+        '" r="6" fill="' +
+        (hits.includes(i) ? '#ffd479' : line) +
+        '"/>'
+      if (i === spot)
+        marks +=
+          '<circle cx="' +
+          cx +
+          '" cy="' +
+          cy +
+          '" r="11" fill="none" stroke="' +
+          teal +
+          '" stroke-width="2.5"/>'
+    }
+  }
+  marks += text(a0 + 135, y0 + 77, 'Sign rule', 18, teal, 600)
+  marks += text(a0 + 135, y0 + 101, '(336, 408) m', 17, ink)
+  marks += text(a0 + 135, y0 + 144, 'Other sites need', 16, dim)
+  marks += text(a0 + 135, y0 + 165, 'the full reading.', 16, dim)
+  await sharp({ create: { width: w, height: h, channels: 4, background: dark } })
+    .composite([
+      { input: image, left, top },
+      { input: svg(w, h, marks), top: 0, left: 0 },
+    ])
+    .png()
+    .toFile(join(out, 'probe-atlas.png'))
+}
+
+twins()
+  .then(decision)
+  .then(placement)
+  .catch((e) => {
+    console.error(e)
+    process.exitCode = 1
+  })

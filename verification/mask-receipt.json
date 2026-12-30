@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "sha256": "44e7525a0c53b6be660ff79f86746c1cbbc57f1f0bbcf0421490ad92a6dcc2fc",
+  "full_rank": 544,
+  "minimum_lower": "726131/103680000",
+  "selected_lower": "726131/103680000",
+  "selected_upper": "726131/103680000",
+  "best_proven": true
+}

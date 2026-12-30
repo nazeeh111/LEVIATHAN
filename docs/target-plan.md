@@ -1,0 +1,7 @@
+# Design for a moving target
+
+After computing the first five layouts, we shifted the uniform array by 216 m. The new design remains singular for reconstructing the full wave field. Its aliases vanish at y = 72 m. With 600 samples per gauge and 1 cm aggregate RMS error it improves the worst-case signed-drop error from 0.772 m for the design with optimal resolved conditioning to 0.593 m. Moving the target one metre introduces an invisible component that can contribute 1.393 m to the same drop.
+
+This motivates an **exploratory** design for an interval of targets. Keep the measurement model, frequencies, amplitude bound, observation end, five-second difference and 1 cm RMS error unchanged. Use four rows of 25 gauges. Optimize the maximum recovery error at nine points from y = 60 to 84 m at 3 m increments. Optimize at 180 s and 600 s sample counts separately. Allow the rows anywhere in the periodic transverse domain. Archive all starting layouts and results. Do not claim global design optimality from a numerical search.
+
+Test each selected layout on all offsets at 0.25 m increments in [60, 84], the original single target and both sample counts. Compare with the initial layouts including the shifted array. Give a continuous upper bound for the interval by interpolating the **forecast functional** of adjacent locations. Explain what this controls and whether the design-specific gain survives a change to observation length. Geometric design is entirely model-based. It cannot validate an operational network.

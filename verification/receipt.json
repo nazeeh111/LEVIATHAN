@@ -1,0 +1,41 @@
+{
+  "sha256": "d8ea39ee00f9986e4bc4a68c33d7a71c4f910b17837a090096c6e1556bd4c2a2",
+  "status": "passed",
+  "sample_step_s": "0.125",
+  "time_window_s": [
+    -18,
+    18
+  ],
+  "box_m": [
+    [
+      -12,
+      12
+    ],
+    [
+      60,
+      84
+    ]
+  ],
+  "wave_A_m": [
+    "9.81288319",
+    "9.81288416"
+  ],
+  "wave_B_m": [
+    "3.93740015",
+    "3.93740112"
+  ],
+  "largest_wave_m": [
+    "15.54746757",
+    "15.54746854"
+  ],
+  "witness_pair": [
+    144,
+    183
+  ],
+  "witness_bits": "000000000000000000000011101001101101101000011111",
+  "unavoidable_range_m_at_180ms": "8.03745491",
+  "grid_upper_m": "7.44729196",
+  "interpolation_allowance_m": "0.05171847",
+  "continuous_upper_m_at_250ms": "7.49901042",
+  "upper_with_28ms_jitter_m": "7.99783713"
+}

@@ -1,0 +1,275 @@
+{
+  "bantry_bay.csv": {
+    "bytes": 8075113,
+    "sha256": "3741ea56d26e8a84270cfb7cf3d8a6a75bb60bb6aadf211b4fa041cf6a32389d",
+    "source": "ireland",
+    "station": "bantry_bay",
+    "url": "https://raw.githubusercontent.com/vitorhmf/irish-sea/7709eba2089842df3a910161bb3ef6dcadb7f4c2/data/wave_dataset/bantry_bay.csv"
+  },
+  "brandon_bay.csv": {
+    "bytes": 4214475,
+    "sha256": "4fc70a051f7fd4e7b460d1ffed64dbe74a1ce8bbc19be6251c5a638a19c201f2",
+    "source": "ireland",
+    "station": "brandon_bay",
+    "url": "https://raw.githubusercontent.com/vitorhmf/irish-sea/7709eba2089842df3a910161bb3ef6dcadb7f4c2/data/wave_dataset/brandon_bay.csv"
+  },
+  "bris-201201010000-201212312350-corrected-masterdata.csv": {
+    "bytes": 1276406,
+    "sha256": "5de8e6062e08374792600be04c6b0d8e8a1ce902d0b60fa29342a75d6cfc15ad",
+    "source": "queensland",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/brisbane/bris-201201010000-201212312350-corrected-masterdata.csv"
+  },
+  "bris-31101976-31122011.csv": {
+    "bytes": 13831145,
+    "sha256": "a5c3edf72e057d69a2ebd2e19d8fcee93048fbaa35a55336ae522edec65b0179",
+    "source": "queensland",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/brisbane/bris-31101976-31122011.csv"
+  },
+  "bris201601010000-201612312350correctedmasterdata.csv": {
+    "bytes": 1289726,
+    "sha256": "ef298b6400de9c85061bd607a106399876b8351c590ba2b2516550556b161528",
+    "source": "queensland",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/brisbane/bris201601010000-201612312350correctedmasterdata.csv"
+  },
+  "bris_201301010000-201312312350_corrected_masterdata.csv": {
+    "bytes": 1278478,
+    "sha256": "c8d7f9e0723a34a5735b6369d47be1b7764aca154797f932c2b8574714f9b2c9",
+    "source": "queensland",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/brisbane/bris_201301010000-201312312350_corrected_masterdata.csv"
+  },
+  "brisbane-mk42017-01-01t0000-2017-12-31t2330.csv": {
+    "bytes": 1015168,
+    "sha256": "a7d08c4aabbb478b8eece0c9b6d5585fcb88b0c4a1e2b06f401447bb6922fd9a",
+    "source": "queensland",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/brisbane/brisbane-mk42017-01-01t0000-2017-12-31t2330.csv"
+  },
+  "brisbane-mk42018-01-01t0000-2018-07-31t2330.csv": {
+    "bytes": 592510,
+    "sha256": "070b288519e128eb66621d9365a9631beb74ba65fad3a6eee01cfe9356ce7fd6",
+    "source": "queensland",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/brisbane/brisbane-mk42018-01-01t0000-2018-07-31t2330.csv"
+  },
+  "brisbane-mk4_2019-01-01t00_00-2019-06-30t23_30.csv": {
+    "bytes": 512137,
+    "sha256": "c0c029384815d50a412e02298c419ef72568af060e11fcc100a016ee53fa10a1",
+    "source": "future",
+    "station": "brisbane",
+    "url": "https://raw.githubusercontent.com/pepenunez/project-3/d49e497939197dbf78915ae64ef9acfb3ddeed56/data/Brisbane/brisbane-mk4_2019-01-01t00_00-2019-06-30t23_30.csv"
+  },
+  "brisbane_4183_2020-02-01.csv": {
+    "bytes": 17448383,
+    "sha256": "c613f025ff939ca8c9e4396da1995773ac45e5333c8cb8ac99dc020457015379",
+    "source": "orbital",
+    "station": "brisbane_4183",
+    "url": "https://raw.githubusercontent.com/DrakonianMight/waveTools/22108f0a1f2726bf3c77309e0f71689016e7420d/example_data/brisbane_4183%7Bdisp%7D2020-02-01.csv"
+  },
+  "brisbane_4183_2020-06-01.csv": {
+    "bytes": 17472537,
+    "sha256": "4e51e38ef54d2ff0b0dfd5653e947dabf5cc3d02c6814c9377e541be30f805a1",
+    "source": "orbital",
+    "station": "brisbane_4183",
+    "url": "https://raw.githubusercontent.com/DrakonianMight/waveTools/22108f0a1f2726bf3c77309e0f71689016e7420d/example_data/brisbane_4183%7Bdisp%7D2020-06-01.csv"
+  },
+  "caloundra-pob_2017-01-01t00_00-2017-12-31t23_30.csv": {
+    "bytes": 827621,
+    "sha256": "1ae2d7f71133dc2eb9e3952824456562ccf637caae9ee0ca0a4a6b008be1f024",
+    "source": "queensland",
+    "station": "caloundra",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/caloundra/caloundra-pob_2017-01-01t00_00-2017-12-31t23_30.csv"
+  },
+  "caloundra-pob_2018-01-01t00_00-2018-12-31t23_30.csv": {
+    "bytes": 835846,
+    "sha256": "59c1281b48f51ac4b28e5c7c94210d5ea7f33fb5e5dc76a2a82c683880174bbc",
+    "source": "queensland",
+    "station": "caloundra",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/caloundra/caloundra-pob_2018-01-01t00_00-2018-12-31t23_30.csv"
+  },
+  "caloundra-pob_2019-01-01t00_00-2019-02-28t23_30.csv": {
+    "bytes": 162584,
+    "sha256": "5f12e8da04c8f5daabe5512bdbe6bf7dfbcf548131b760cea8418e5ee84e459e",
+    "source": "future",
+    "station": "caloundra",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/caloundra/caloundra-pob_2019-01-01t00_00-2019-02-28t23_30.csv"
+  },
+  "gold-201401010000-201412312350.csv": {
+    "bytes": 1043363,
+    "sha256": "3ecb57d32a8259db183b43e45a9655a2c07751117a3a9979ba236c863a6dd382",
+    "source": "queensland",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/goldcoast/gold-201401010000-201412312350.csv"
+  },
+  "gold-coast-201501010000-201512312350.csv": {
+    "bytes": 1294018,
+    "sha256": "37a9c897f74fd1f7c32e1d0d0e2f3d96396084dba9c79be2e46f030b23b3f286",
+    "source": "queensland",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/goldcoast/gold-coast-201501010000-201512312350.csv"
+  },
+  "gold-coast-21021987to31122013.csv": {
+    "bytes": 13929013,
+    "sha256": "dafb957e4646950f8b3db229e54635210d86e8c96df6d14cb257c53a9d96859d",
+    "source": "queensland",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/goldcoast/gold-coast-21021987to31122013.csv"
+  },
+  "gold-coast_2017-01-01t00_00-2017-12-31t23_30.csv": {
+    "bytes": 883372,
+    "sha256": "2fe20733b8d800024617d27832cf88418837c80e7ac1317ee83d8b823c6b4a2d",
+    "source": "queensland",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/goldcoast/gold-coast_2017-01-01t00_00-2017-12-31t23_30.csv"
+  },
+  "gold-coast_2018-01-01t00_00-2018-12-31t23_30.csv": {
+    "bytes": 872988,
+    "sha256": "a26a151024d0134fa83490cb8d55a40751253b070dc08c890e5bc8e203343995",
+    "source": "queensland",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/goldcoast/gold-coast_2018-01-01t00_00-2018-12-31t23_30.csv"
+  },
+  "gold-coast_verifieddata.csv": {
+    "bytes": 1024911,
+    "sha256": "49ad7aed8c8ff935d811d416b932eff322fefd2454c129f84b910f8db14e1db5",
+    "source": "future",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/pepenunez/project-3/d49e497939197dbf78915ae64ef9acfb3ddeed56/data/gold-coast/gold-coast_verifieddata.csv"
+  },
+  "gold201601010000-201612312350correctedmasterdata.csv": {
+    "bytes": 1272928,
+    "sha256": "0eb1e2639e13806201da31ac5e389c0481b598a3d0b86c13539adaf0e5267f0d",
+    "source": "queensland",
+    "station": "goldcoast",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/goldcoast/gold201601010000-201612312350correctedmasterdata.csv"
+  },
+  "k14.zip": {
+    "bytes": 19218790,
+    "sha256": "86e83ee5fe1beb8a093e66ff718d4f87f817b1e166423d6e698265fe67bc4c9b",
+    "source": "k14",
+    "station": "k14",
+    "url": "https://github.com/HelmholtzAI-Consultants-Munich/rogue_wave_forecasting/releases/download/v1.0.3/data.zip"
+  },
+  "mool201601010000-201612312350correctedmasterdata.csv": {
+    "bytes": 1296016,
+    "sha256": "75b9a8ec7089ff405c122cb4a4b1aa048abee2a948c3c7ddcabcdc481eadbf35",
+    "source": "queensland",
+    "station": "mooloolaba",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/mooloolaba/mool201601010000-201612312350correctedmasterdata.csv"
+  },
+  "mooloolaba-201501010000-201512312350.csv": {
+    "bytes": 1281364,
+    "sha256": "01b7f3c71055a8b927eaaef9eed6a21bc4f2528537e403b57526530c59a32961",
+    "source": "queensland",
+    "station": "mooloolaba",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/mooloolaba/mooloolaba-201501010000-201512312350.csv"
+  },
+  "mooloolaba_200004200000-201412312350.csv": {
+    "bytes": 12665934,
+    "sha256": "9baa95928ac6e84ad021ea0042edebb2daffa455c8eec239367a6ff8c585471e",
+    "source": "queensland",
+    "station": "mooloolaba",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/mooloolaba/mooloolaba_200004200000-201412312350.csv"
+  },
+  "mooloolaba_2017-01-01t00_00-2017-12-31t23_30.csv": {
+    "bytes": 830780,
+    "sha256": "81288634228c5e15c326f33f86d5083e279020bd61beef2a50d38530016b511b",
+    "source": "queensland",
+    "station": "mooloolaba",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/mooloolaba/mooloolaba_2017-01-01t00_00-2017-12-31t23_30.csv"
+  },
+  "mooloolaba_2018-01-01t00_00-2018-12-31t23_30.csv": {
+    "bytes": 831542,
+    "sha256": "ceebc117cd131b3d82549b3ca6517b38ca573f8137ee39a706330ee8cd8b8696",
+    "source": "queensland",
+    "station": "mooloolaba",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/mooloolaba/mooloolaba_2018-01-01t00_00-2018-12-31t23_30.csv"
+  },
+  "mooloolaba_2019-01-01t00_00-2019-02-28t23_30.csv": {
+    "bytes": 162754,
+    "sha256": "a0323b2f76d8c35735b56edf60acb8421d64aeb6d7fe52f3e3d679edf4f0f9b8",
+    "source": "future",
+    "station": "mooloolaba",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/mooloolaba/mooloolaba_2019-01-01t00_00-2019-02-28t23_30.csv"
+  },
+  "north-moreton-bay_2017-01-01t00_00-2017-12-31t23_30.csv": {
+    "bytes": 821685,
+    "sha256": "2c13dde1c19cfa9c1ed3a3ec00e8f1cc8f4fc2391ffb86b19e85bf33bb6b16d7",
+    "source": "queensland",
+    "station": "northmoretonbay",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/northmoretonbay/north-moreton-bay_2017-01-01t00_00-2017-12-31t23_30.csv"
+  },
+  "north-moreton-bay_2018-01-01t00_00-2018-12-31t23_30.csv": {
+    "bytes": 821577,
+    "sha256": "8c5b06c506cc96c2f7c65e04ed20a085ed2f8f7275c2d2d3922b073fd2c1044d",
+    "source": "queensland",
+    "station": "northmoretonbay",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/northmoretonbay/north-moreton-bay_2018-01-01t00_00-2018-12-31t23_30.csv"
+  },
+  "north-moreton-bay_2019-01-01t00_00-2019-02-28t23_30.csv": {
+    "bytes": 162054,
+    "sha256": "62cf26a056a1f2a9310c5d9d86a0bb69159da877fd0576a4a8f47549a03604ac",
+    "source": "future",
+    "station": "northmoretonbay",
+    "url": "https://raw.githubusercontent.com/cxd/wave_weather_data/9b7a010010d19536e9cf80e250f990053bbd5fa9/data/wave/northmoretonbay/north-moreton-bay_2019-01-01t00_00-2019-02-28t23_30.csv"
+  },
+  "smartbay_wave_buoy.csv": {
+    "bytes": 6941119,
+    "sha256": "d026885b369c10f825a1fd5d886554ddab49bb7c1276c3511ed429b727847332",
+    "source": "ireland",
+    "station": "smartbay_wave_buoy",
+    "url": "https://raw.githubusercontent.com/vitorhmf/irish-sea/7709eba2089842df3a910161bb3ef6dcadb7f4c2/data/wave_dataset/smartbay_wave_buoy.csv"
+  },
+  "spot.csv": {
+    "bytes": 3219110,
+    "sha256": "7f4aaf5456d6354cf808546e0c4fc39a708781953e61ed96236d0aef1fd63e59",
+    "source": "ewdm",
+    "station": "ewdm",
+    "url": "https://raw.githubusercontent.com/dspelaez/extended-wdm/ebd8c618c6cf3ed69d97cde264ff671cf51ad13a/data/displacement.csv"
+  },
+  "townsville_2017-01-01t00_00-2017-12-31t23_30.csv": {
+    "bytes": 886400,
+    "sha256": "0024042f2baeb3060d522321992760e18e09ad76c1b1e89aa9f617df9b24642e",
+    "source": "queensland",
+    "station": "townsville",
+    "url": "https://raw.githubusercontent.com/pepenunez/project-3/d49e497939197dbf78915ae64ef9acfb3ddeed56/data/Townsville/townsville_2017-01-01t00_00-2017-12-31t23_30.csv"
+  },
+  "townsville_2018-01-01t00_00-2018-12-31t23_30.csv": {
+    "bytes": 886528,
+    "sha256": "5e3ba774dcd952aaf62a672a3bb8aa50ee182059a858f3b4e0b81a52b427d9e5",
+    "source": "queensland",
+    "station": "townsville",
+    "url": "https://raw.githubusercontent.com/pepenunez/project-3/d49e497939197dbf78915ae64ef9acfb3ddeed56/data/Townsville/townsville_2018-01-01t00_00-2018-12-31t23_30.csv"
+  },
+  "townsville_verifieddata.csv": {
+    "bytes": 1017943,
+    "sha256": "6e4210bb7924a5d08d95b80ca6aa2a34e61c4146f7260d8cca2ab7e78913d1f5",
+    "source": "future",
+    "station": "townsville",
+    "url": "https://raw.githubusercontent.com/pepenunez/project-3/d49e497939197dbf78915ae64ef9acfb3ddeed56/data/Townsville/townsville_verifieddata.csv"
+  },
+  "tweed_2487_2020-06-01.csv": {
+    "bytes": 17460973,
+    "sha256": "3af8ac81b319c596c1e4c210100612e28627c9a6bf2962a5ddf108f82b4bef84",
+    "source": "orbital",
+    "station": "tweed_2487",
+    "url": "https://raw.githubusercontent.com/DrakonianMight/waveTools/22108f0a1f2726bf3c77309e0f71689016e7420d/example_data/tweed_2487%7Bdisp%7D2020-06-01.csv"
+  },
+  "tweedheads_4225_2020-06-01.csv": {
+    "bytes": 17493833,
+    "sha256": "f7dee6575367f61c7bd7e02140e2f012eb5f0811a1d894d4c33dc7310e782b69",
+    "source": "orbital",
+    "station": "tweedheads_4225",
+    "url": "https://raw.githubusercontent.com/DrakonianMight/waveTools/22108f0a1f2726bf3c77309e0f71689016e7420d/example_data/tweedheads_4225%7Bdisp%7D2020-06-01.csv"
+  },
+  "yura87.dat": {
+    "bytes": 5560555,
+    "sha256": "178afd9d1668e4a5563cb6ead7c51a25a685761eaddd7eeb580e394c15157b30",
+    "source": "yura",
+    "station": "yura",
+    "url": "https://raw.githubusercontent.com/wafo-project/pywafo/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/yura87.dat"
+  }
+}

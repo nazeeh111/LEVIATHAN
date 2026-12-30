@@ -1,0 +1,10 @@
+# When does a physical intervention actually require a sensor?
+
+This extension uses the already constructed grouped wave library, the [verified launches](launch-limits.md) and the first coarse nonlinear results. It is exploratory. We have seen the failures of the first linear survey and the narrower [nonlinear challenge](launch-stress.md).
+
+A history can be insufficient to tell whether a wave exceeds 8 m but still be sufficient to choose an action preventing either outcome in the ideal launch model. Change the question. In the original 24 m square over the original 36 seconds, can a single fixed schedule keep the full temporal range below 8 m everywhere across **all** 1,024 grouped sign assignments? Can this be impossible even though there is a suitable schedule for each assignment considered separately?
+
+- The intervention is an advance or delay applied to each of 48 prepared direction pairs with a shared bound on the absolute delay. It is applied before launch to the sea with the given initial signs. The comparison concerns the stronger range constraint, with the reference height fixed at 4 m. No exterior, nonlinear or live protection is claimed.
+- Start at 250 ms. If the task needs a different timing budget, find an explicit budget and report how it was selected. Use continuous-domain upper witnesses and lower bounds valid for arbitrary commands, or state exactly which part is only sampled. A failed search cannot establish impossibility.
+- A recorded sensor history would have to be from a reproducible pilot launch or an independent incoming-field measurement before the intervention. The task does not support retroactive control. Distinguish two-world examples, the grouped catalogue and the independently signed family.
+- If a universal intervention works in the grouped catalogue, challenge it with the ungrouped family. If it fails, ask whether extra phase information would change the set of available decisions. Negative examples, strong prior assumptions and sensitivity to location are part of the result.

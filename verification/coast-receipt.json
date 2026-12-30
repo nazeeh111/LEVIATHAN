@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "jobs": {
+    "caloundra-1": [
+      29199,
+      29102,
+      96
+    ],
+    "caloundra-2": [
+      29199,
+      29067,
+      95
+    ],
+    "caloundra-4": [
+      29197,
+      29040,
+      94
+    ],
+    "caloundra-6": [
+      29195,
+      29022,
+      96
+    ],
+    "northmoretonbay-1": [
+      29205,
+      29179,
+      111
+    ],
+    "northmoretonbay-2": [
+      29205,
+      29160,
+      111
+    ],
+    "northmoretonbay-4": [
+      29205,
+      29154,
+      111
+    ],
+    "northmoretonbay-6": [
+      29205,
+      29148,
+      112
+    ]
+  },
+  "tested_outputs": 232872
+}

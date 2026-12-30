@@ -1,0 +1,41 @@
+{
+  "first": {
+    "clusters": 53,
+    "exact": 0,
+    "before": 1,
+    "concurrent": 3,
+    "later": 144
+  },
+  "calibration": {
+    "height": {
+      "cutoffs": 14018,
+      "hits": 53,
+      "false": 132,
+      "threshold": 0.20758422759189749
+    },
+    "logistic": {
+      "cutoffs": 44148,
+      "hits": 47,
+      "false": 122,
+      "threshold": 0.19219678312253563
+    },
+    "paired_cdf": {
+      "cutoffs": 44556,
+      "hits": 54,
+      "false": 124,
+      "threshold": 0.23157378465389808
+    },
+    "rayleigh": {
+      "cutoffs": 21109,
+      "hits": 53,
+      "false": 132,
+      "threshold": 0.20839681036773225
+    },
+    "trees": {
+      "cutoffs": 35924,
+      "hits": 43,
+      "false": 130,
+      "threshold": 0.22977011513018614
+    }
+  }
+}

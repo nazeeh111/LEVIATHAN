@@ -1,0 +1,5 @@
+# Recover a cheaper plan by tightening a physical enclosure
+
+An internal reader found a direct argument for a cost-two observation at tick 3 in the continuous zero-phase oscillator. The original 100 interval rows instead require cost three by that deadline. This is an exploratory repair prompted by that discrepancy. Preserve both tables and the reader's argument. The original outer boxes are conservative.
+
+Test a reusable algorithm. Give it the Middle instrument alone, all three tunings, the original loss limit, 0.25 error and the original 100 frequency bands with full force and damping uncertainty. On a common blocking report, consider splitting a conflicting physical cell along frequency or amplitude. Prefer the split removing the most descendants of the recorded conflict, then reducing the worst residual. Stop on certification or after 64 refinements. Check coverage and every enclosure separately using rational interval arithmetic. Retest all 1,000 previously generated trials and recheck the complete menu for cost and one outage. This is a regression test on known trials. A successful outcome needs the continuous proof as well.
