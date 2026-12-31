@@ -334,9 +334,194 @@ async function placement() {
     .toFile(join(out, 'probe-atlas.png'))
 }
 
+async function adaptiveFigure() {
+  const w = 1344,
+    h = 626
+  const P = require(join(web, 'planner.js'))
+  const A = require(join(web, 'adaptive.js'))
+  const survey = require(join(web, 'repairview.js'))
+  const c = study.checks
+  // Rebuild the six-sensor table in integer units from the analysis.
+  const q = survey.list('veto2', c)
+  const levels = q.layout.levels_um
+  const t = {
+    sensors: levels.map((_, j) => ({ name: 'P' + (j + 1), cost: 1, ready: 0 })),
+    actions: q.all[0].actions.map((a) => a.title),
+    rows: q.all.map((r) => ({
+      name: String(r.w),
+      readings: levels.map((v) => v[r.w]),
+      losses: r.actions.map((a) => a.score),
+    })),
+  }
+  const policy = c.strategy_veto2
+  function run(world) {
+    if (world === null) return A.follow(t, policy, [], true)
+    let replies = []
+    while (true) {
+      const v = A.follow(t, policy, replies)
+      if (v.status !== 'request') return v
+      const k = t.sensors.findIndex((m) => m.name === v.next)
+      const [a, b] = t.rows[world].readings[k]
+      replies.push(P.dec(Math.floor((a + b) / 2)))
+    }
+  }
+  const rect = (x, y, width, height, fill) =>
+    '<rect x="' +
+    x +
+    '" y="' +
+    y +
+    '" width="' +
+    width +
+    '" height="' +
+    height +
+    '" fill="' +
+    fill +
+    '"/>'
+  let m = rect(0, 0, w, h, dark)
+  m += text(56, 57, 'SIX AVAILABLE GAUGES    /    1,024 POSSIBLE SEAS', 19, teal, 700)
+  m += text(1288, 57, 'Startup pilot    ·    ±55 cm', 19, dim, 400, 'end')
+  m += text(56, 117, 'Let the reading choose the next question', 40, ink, 700)
+  m += text(
+    56,
+    161,
+    'Each number below a gauge counts the seas that still fit every answer on that path.',
+    23,
+  )
+  for (let j = 0; j < 5; j++)
+    m += text(309 + j * 160, 226, 'Read ' + (j + 1), 19, dim, 500, 'middle')
+  m += text(1254, 226, 'Allowed action', 19, dim, 500, 'end')
+  for (const [i, world, label] of [
+    [0, 4, 'World 4'],
+    [1, 846, 'World 846'],
+    [2, null, 'Worst case'],
+  ]) {
+    const result = run(world)
+    const color = i === 2 ? '#ffce86' : teal
+    const y = 284 + i * 102
+    m += path('M56 ' + (y - 40) + 'H1288', line, 1)
+    m += text(56, y + 12, label, 24, ink, 600)
+    m += path('M237 ' + y + 'H1077', line, 2)
+    for (let k = 0; k < result.history.length; k++) {
+      const r = result.history[k]
+      const x = 309 + k * 160
+      m += rect(x - 44, y - 24, 88, 46, i === 2 ? '#312b22' : '#12373a')
+      m += text(x, y + 8, r.sensor, 24, color, 700, 'middle')
+      m += text(x, y + 50, r.compatible, 21, ink, 400, 'middle')
+    }
+    m += text(1254, y + 10, result.actions.join(' / '), 24, color, 700, 'end')
+  }
+  m += path('M56 557H1288', line, 1)
+  m += text(
+    56,
+    596,
+    'The first two paths use rounded interval midpoints. The third forces five readings against this policy.',
+    20,
+  )
+  await sharp(svg(w, h, m))
+    .png()
+    .toFile(join(out, 'questions.png'))
+}
+
+async function clockFigure() {
+  const w = 1344,
+    h = 644,
+    amber = '#f6c779'
+  const r = study.checks.clock_study.cases['gfaks89.dat']
+  const grid = r.clock.high.spacing
+  const ends = r.clock.high.first_ends
+  if (
+    ends.length !== r.clock.high.runs ||
+    r.clock.rows !== 13 * grid.samples ||
+    grid.phase !== grid.samples - 1 ||
+    grid.seconds !== '1200'
+  )
+    throw Error('Check the observed clock')
+  const marked = new Set(ends.map((i) => Math.floor(i / grid.samples)))
+  const gaps = study.checks.clock_raw['gfaks89.dat'].gaps
+  const rect = (x, y, width, height, color) =>
+    '<rect x="' +
+    x +
+    '" y="' +
+    y +
+    '" width="' +
+    width +
+    '" height="' +
+    height +
+    '" fill="' +
+    color +
+    '"/>'
+  let m = rect(0, 0, w, h, dark)
+  m += text(56, 54, 'GULLFAKS C     /     NORTH SEA     /     24 DEC 1989', 18, teal, 700)
+  m += text(w - 56, 54, '2.5 Hz    ·    39,000 rows', 19, dim, 400, 'end')
+  m += text(56, 111, 'The same peak at the end of six intervals', 38, ink, 700)
+  m += text(
+    56,
+    150,
+    'Last observed sample of each run at the record maximum, counted from the start of the file',
+    22,
+  )
+  for (let i = 0; i < 13; i++) {
+    const x = 56 + i * 95,
+      chosen = marked.has(i)
+    if (gaps.some(([a, b]) => a <= i * grid.samples && b >= (i + 1) * grid.samples)) {
+      m +=
+        text(x + 45, 217, 'Gap', 21, dim, 500, 'middle') +
+        path('M' + x + ' 239h90', line, 2, '4 5')
+      continue
+    }
+    m += rect(x, 179, 90, 62, chosen ? '#312a22' : '#1b252c')
+    m += rect(x, 237, 90, 4, chosen ? amber : line)
+    if (chosen) m += rect(x + 86, 179, 4, 62, amber)
+    m += text(x + 41, 218, String(i + 1), 24, chosen ? amber : dim, chosen ? 700 : 400, 'middle')
+  }
+  m += text(56, 274, 'Successive 20-minute intervals', 19)
+  m += text(w - 56, 274, 'The last run reaches the end of the file.', 19, dim, 400, 'end')
+  m += path('M56 304H1288', line, 2)
+  m += text(56, 355, 'Which method retrieves the wave more accurately?', 29, ink, 700)
+  m += text(
+    56,
+    390,
+    'Mean absolute error in centimetres after four requests. Shorter bars are better.',
+    21,
+  )
+  for (const [i, key, title] of [
+    [0, 'all', 'All eligible blocks'],
+    [1, 'without_high', 'Set aside blocks touching the peak'],
+  ]) {
+    const x = 56 + 634 * i
+    const c = r.comparison[key]
+    m += text(x, 446, title, 22, ink, 600)
+    m += text(x + 574, 446, c.blocks + ' blocks', 19, dim, 400, 'end')
+    for (const [j, k, label] of [
+      [0, 'learned', 'Learned rule'],
+      [1, 'spline', 'Cubic spline'],
+    ]) {
+      const y = 479 + 46 * j
+      const value = 100 * Number(c[k + '_m'])
+      const color = c.winner === k ? teal : '#92aaba'
+      m += text(x, y + 14, label, 20, c.winner === k ? teal : dim, 500)
+      m += rect(x + 148, y, 354, 15, '#202b33') + rect(x + 148, y, (354 * value) / 70, 15, color)
+      m += text(x + 574, y + 15, value.toFixed(2), 21, color, 700, 'end')
+    }
+  }
+  m += path('M56 573H1288', line, 1)
+  m += text(
+    56,
+    615,
+    'Sensitivity analysis    /    A repeated value is a reason to check the instrument. Its cause is unknown.',
+    20,
+    dim,
+  )
+  await sharp(svg(w, h, m))
+    .png()
+    .toFile(join(out, 'clock.png'))
+}
+
 twins()
   .then(decision)
   .then(placement)
+  .then(clockFigure)
+  .then(adaptiveFigure)
   .catch((e) => {
     console.error(e)
     process.exitCode = 1

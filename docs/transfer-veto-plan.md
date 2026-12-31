@@ -1,0 +1,9 @@
+# Can we keep the timing settings after a simulation fails?
+
+The [transfer study](guard-transfer-plan.md) is still in progress. In the first 246 of 272 coarse fields we saw new high sites with B2 in world 4, B1 in world 5 and A1 in world 384. The single-pair menu offered only B1 in world 5. The two-pair menu also offered A2 in world 4. This motivates an additional **post hoc** question. Can we avoid the observed failures by changing the decision rule alone?
+
+Keep each timing correction, the original six sensors, the existing linear intervals for the unchanged pilot and the original 628-site constraint. Start with the 1,024-row table for the corresponding design. Exclude an action wherever the cubic comparison on either grid found an inner range of at least 8 m or a new site at or above 8 m. In an untreated replay only the inner criterion applies. Apply an untreated veto wherever that world was simulated. Do not introduce a new delay, change sensor precision or alter the pilot to make a solution possible.
+
+Report all added vetoes, including those that overlap an existing prohibition. A veto is a constraint for a numerical stress test. A missing simulation cannot supply a veto. Therefore a successful result would establish feasibility of the original linear table with a finite list of exclusions only. It could not prove nonlinear or field safety. If even perfect sensors cannot help, identify a world having no action left. If a pair of noisy pilot reports can defeat the updated menu, give the ambiguous worlds and a compatible report. If a working rule remains at ±0.55 m, check its table with the independent panel reader.
+
+Use a separate output path for each replay. Retain the original unmodified linear tables and nonlinear observations. Do not add successes in the patched design to the count of independent tests.

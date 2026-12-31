@@ -1,6 +1,6 @@
 # Observation register
 
-The reference study reads **55 files, 223,373,303 bytes** before unpacking the K14 archive. The manifests record the expected size, SHA-256 checksum, source, station and retrieval URL. A matching checksum establishes the version of the bytes used. Instrument calibration, transmission delay, upstream quality control and any further corrections by archive owners require their own evidence.
+The reference study reads **59 files, 236,051,962 bytes** before unpacking the K14 archive. The manifests record the expected size, SHA-256 checksum, source, station and retrieval URL. A matching checksum establishes the version of the bytes used. Instrument calibration, transmission delay, upstream quality control and any further corrections by archive owners require their own evidence.
 
 The public distribution includes the original analysis code, controlled simulations, fitted equations, aggregate results and selected **derived** traces. It excludes the source files, full prediction archives, hardware logs and private working directories. A local rebuild uses the manifests below. The [MIT license](../LICENSE) applies to LEVIATHAN's own code and documentation. Third-party materials retain their own terms.
 
@@ -15,6 +15,9 @@ The public distribution includes the original analysis code, controlled simulati
 | 1 | Yura ultrasonic gauges | Short-horizon pilot and oscillator |
 | 1 | Spotter buoy | Three displacement channels and oscillator |
 | 4 | Datawell displacement | February training and three June tests |
+| 2 | Sofar Ocean Spotter | Four-reading retrieval and clock checks |
+| 1 | Gullfaks C | Laser record, non-commercial use only |
+| 1 | WAT 1.1 | Cadence sensitivity, origin unknown |
 | 10 | SWIFT | Two processed examples and eight original device records |
 
 ## Height summaries
@@ -29,6 +32,9 @@ These are archived snapshots. The links to official catalogues describe the meas
 
 - **Yura.** Prepared and made available by H. Tomita, Ship Research Institute, Ministry of Transport, Japan. The [WAFO data description](https://github.com/wafo-project/pywafo/blob/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/info.py#L429-L474) states **non-commercial use only**. The input is fetched only when requesting a group including the arrays stage. Use the independent simulation, field report, SWIFT or Australian orbital stages separately if that source is outside your permitted use. Only derived performance statistics and experimental parameters are supplied. There is no Yura waveform in the release.
 - **Spotter.** The [EWDM example](https://github.com/dspelaez/extended-wdm/tree/ebd8c618c6cf3ed69d97cde264ff671cf51ad13a) supplies six hours of three-component motion. The experiment reads the example file directly. It neither imports the upstream toolkit nor republishes its data.
+- **Sofar Ocean Spotter.** Two further [Spotter example files](https://github.com/sofarocean/spotter-sd-parser/tree/aac3c476a2e2a99360a385fe6d257baefab160bc/example_data) from the Sofar Ocean parser repository, with its [Apache 2.0 license](https://github.com/sofarocean/spotter-sd-parser/blob/aac3c476a2e2a99360a385fe6d257baefab160bc/LICENSE). The [manifest](../leviathan/spotter-sources.json) pins Git objects and file hashes. Analysis uses only GPS times, vertical displacements and row checks. See [exclusions and the paired comparison](sampling-trial.md). No parser code or original observation file is bundled.
+- **Gullfaks C.** Prepared and made available by Dr S. Haver, STATOIL, Norway. Original EMI laser record from instrument 219, 24 December 1989. The [WAFO description](https://github.com/wafo-project/pywafo/blob/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/info.py) states **non-commercial use only**. The [laser manifest](../leviathan/laser-sources.json) uses the original `gfaks89.dat`, with its gap and repeated levels. No reconstructed series is used. The public [recording check](record-check.md) contains aggregate counts, timing diagnostics and statistical comparisons. They do not establish an instrument fault.
+- **WAT 1.1.** The same manifest identifies WAFO's 4 Hz `sea.dat` example. WAFO lists its origin and measuring device as unknown. This file is a separate sensitivity check with limited provenance. No observations are republished.
 - **Datawell.** [waveTools example displacement data](https://github.com/DrakonianMight/waveTools/tree/22108f0a1f2726bf3c77309e0f71689016e7420d/example_data), copyright 2020 Leo, [MIT notice](../leviathan/web/licenses/waveTools.txt). Site names follow the file names. The reader checks uniform 2.56 Hz spacing, zero status fields and finite channels. Archive seconds are interpreted as Unix time. The application shows 192 **means of successive pairs**, on a 1.28 Hz display grid, aligned to the second member of each pair. It includes derived summaries for the selected full-rate waves. The [replay](field-instruments.md) explains how the selection was made. Original horizontal and full-resolution time series stay in the local run.
 - **SWIFT.** The [array manifest](../leviathan/array-sources.json) pins [The Next Wave example files](https://github.com/SASlabgroup/TheNextWave/tree/40dfbaa22df000e56b558c2512d09d52c35f64ad) at revision 40dfbaa, distributed under [CC0](https://github.com/SASlabgroup/TheNextWave/blob/40dfbaa22df000e56b558c2512d09d52c35f64ad/LICENSE). We reconstruct timing, interpolate target heave to common UTC times at two-second intervals, estimate relative positions and compare new physical and empirical forecasts. The displayed results contain these aligned, derived values. The unmodified logs and upstream forecasts are excluded. The [clock audit](array-clocks.md) is specific to the two pinned examples.
 
@@ -38,7 +44,7 @@ The application includes [Public Sans](https://github.com/uswds/public-sans) and
 
 ## Acquisition and storage
 
-Fetch only the named stages for your analysis. For example, the following selects the four paired Queensland records and the two AMETS records.
+Fetch only the named stages for your analysis. `leviathan fetch retrieval` obtains the seven Spotter and Datawell displacement files. `leviathan fetch laser` obtains both further WAFO records, including the restricted Gullfaks file. `leviathan fetch all` includes both non-commercial records. For example, the following selects the four paired Queensland records and the two AMETS records.
 
 ~~~sh
 python -m leviathan fetch coast amets --raw work/raw

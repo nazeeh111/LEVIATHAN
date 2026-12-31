@@ -21,6 +21,9 @@ def validate_study(study=None):
     require(SOURCES == bundle["sources"], "Input catalogue is inconsistent")
     audit.provenance(bundle)
     audit.witnesses(bundle)
+    from .survey_audit import verify_survey
+
+    verify_survey(bundle["checks"])
     r = bundle["results"]
     audit.arrays(r["swift"], r["latency"])
     audit.onsets(r["onsets"])

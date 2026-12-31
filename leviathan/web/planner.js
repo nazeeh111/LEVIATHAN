@@ -155,7 +155,7 @@ const Planner = (() => {
     const span = new Float64Array(t.sensors.length)
     const ids = []
     let count = 0
-    const cap = t.actions.length <= 2 ? 4194304 : 300000
+    const cap = t.actions.length <= 2 ? 4194304 : 1000000
     function walk(list, k) {
       if (k < list.length) {
         for (const i of list[k]) {
@@ -319,6 +319,9 @@ const Planner = (() => {
     }
     if (!matches.length)
       return { status: 'outside', actions: [], compatible: [], nearest, excess: dec(dist) }
+    return assess(t, matches, threshold)
+  }
+  function assess(t, matches, threshold) {
     const scores = t.actions
       .map((action, j) => {
         const worst = matches.reduce((a, b) => (b.losses[j][1] > a.losses[j][1] ? b : a))
@@ -340,6 +343,55 @@ const Planner = (() => {
       compatible: matches.map((r) => r.name),
       actions,
       scores,
+    }
+  }
+  function cover(t, cases, limit, error = '0', by = 1000000, missing = 0) {
+    const threshold = number(limit)
+    const allowance = number(error)
+    by = integer(by)
+    missing = integer(missing)
+    guard(allowance >= 0 && missing <= 12, 'Use nonnegative error and up to 12 outages.')
+    cases = [...new Set(cases)]
+    const index = new Map(t.rows.map((r) => [r.name, r]))
+    guard(
+      cases.length && cases.every((w) => index.has(w)),
+      'Enter a world from the table. Use its exact name.',
+    )
+    const available = t.sensors.flatMap((s, i) => (s.ready <= by ? [i] : []))
+    guard(
+      cases.length * t.rows.length * Math.max(1, available.length) <= 20000000,
+      'Reduce the number of triggers.',
+    )
+    const members = new Set()
+    const neighborhoods = Object.fromEntries(
+      cases.map((w) => {
+        const target = index.get(w)
+        const near = []
+        for (const row of t.rows) {
+          let lost = 0
+          for (const j of available) {
+            const [a, b] = target.readings[j],
+              [u, v] = row.readings[j]
+            if (Math.max(a, u) - Math.min(b, v) > 2 * allowance && ++lost > missing) break
+          }
+          if (lost <= missing) {
+            near.push(row.name)
+            members.add(row)
+          }
+        }
+        return [w, near]
+      }),
+    )
+    const group = t.rows.filter((r) => members.has(r))
+    const { status, compatible, actions, scores } = assess(t, group, threshold)
+    return {
+      schema: 'leviathan.neighborhood/1',
+      options: { cases, limit: dec(threshold), error: dec(allowance), by, missing },
+      neighborhoods,
+      worlds: compatible,
+      actions,
+      scores,
+      status: status === 'impossible' ? 'no_fixed_action' : status,
     }
   }
   function tank(menu, cap = '260', envelope = null) {
@@ -469,6 +521,6 @@ const Planner = (() => {
       return { key, revised, blocked }
     })
   }
-  return { plan, parse, decide, number, dec, tank, startup, challenge, alternatives }
+  return { plan, parse, decide, cover, number, dec, tank, startup, challenge, alternatives }
 })()
 if (typeof module !== 'undefined') module.exports = Planner

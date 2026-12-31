@@ -290,7 +290,8 @@ pages.ocean = (s) => {
       line('Tolerable error', '<span id="margin"></span>') +
       '</div>' +
       '<p id="probeState"></p><div class="hint">' +
-      link('design', 'Can one reading guide an action?') +
+      link('design', 'Decide from one reading') +
+      link('design/veto2', 'Ask a sequence of questions') +
       '</div>',
   )
   const trial = D.euler.runs[D.euler.runs.length - 1]
@@ -319,6 +320,7 @@ pages.ocean = (s) => {
       ) +
         plotBox('probePlot', 'trace') +
         '<div class="hint"><span>Drag the plot to move through time.</span>' +
+        link('control/samples', 'Find a missed wave') +
         link('field', 'Replay a real buoy') +
         '</div>',
     ) +

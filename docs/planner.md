@@ -25,6 +25,27 @@ python3 -B verification/panel.py table.csv plan.json --test test.csv
 
 The [independent checker](../verification/panel.py) uses the standard library. It works on checks exported from either interface. Supply the exact CSV used in design. Omit the test argument for a design without a challenge. The checker recomputes the design claims and prints file digests. It cannot judge whether a simulator or a measurement is physically valid.
 
+## Test control under wider constraints
+
+The survey tables combine the same 1,024 pilot states with three possible actions. The score is the upper or lower range bound in metres, raised to at least 8 when a new 8 m complete wave occurs at a matched outside site. Choose limit 8. An encoded veto is a decision constraint. It does not claim to measure an 8 m wave inside the square.
+
+| Example name | Meaning |
+|---|---|
+| `unavailable` | A world without an acceptable action before the corrections |
+| `sampled`, `between` | The same 67 ms change with sampled or continuous outer comparisons |
+| `adjusted`, `ceiling` | The 68 ms correction with two alternative pilot layouts |
+| `perfect`, `oracle` | The best one- and two-pair corrections with perfect information at 628 sites. Noisy sensors can defeat them. |
+| `veto1`, `veto2` | Add the observed failures of the sampled cubic solver to each corresponding linear menu |
+| `single`, `dual` | The best corrections for componentwise pilot errors of 0.55 m at the same 628 sites |
+
+See the [coupled design](combined-design.md) for what has been proved and the [transfer study](transfer-control.md) for where the model changes. The `ceiling` example uses 0.645939 m in the rounded table. The others use 0.55 m. Enter a table directly with `#design/dual` or choose a survey case in **Decide**.
+
+## Let the answer choose the next test
+
+**Ask one question at a time** searches for the lowest possible worst-case query cost using the sensors available by the deadline. Choose **Find a sequential strategy** on your own table or open `#design/veto2` for a checked example. Select **My readings** to answer only the queries requested. The cost includes lost responses. This assumes that reading an instrument takes no extra time and that the available sensors are already installed. [Check both the strategy and its lower bound](adaptive.md).
+
+**Test every possible report** works in the opposite direction. Give a world name, and optionally a second one, to find every state that could look like either of them. The lab searches for one action permitted across that whole union. It uses every available sensor and any allowed outages. [See the independent calculation and the paired simulations](ambiguity.md).
+
 ## Bring a new system
 
 Write one row per possible world. A world can be a latent state, a bounded cell of a continuous family or a particular model under one set of initial conditions. Use decimal numbers, including signs, or a closed interval written with two dots.
@@ -52,7 +73,7 @@ Save the example as a CSV. Require loss strictly below 8 with 0.1 additional err
 
 Place all reading columns before losses. Use plain or individually quoted cells without embedded commas or newlines. Use up to six decimal places and absolute values at most one million in a design table. The tool accepts individual measured readings and test readings up to two million in magnitude so every endpoint remains representable after adding the error allowance. Clocks and costs also have an upper bound of one million. Identifiers are unique ignoring case within the set of rows and within the set of headers. Supplied reading keys match the original capitalization. Cells cannot be blank. For an unknown quantity supply a defensible bound. Do not use a future measurement in a reading column.
 
-There are limits of 4,096 rows, 12 candidate sensors, eight actions, two million characters, 400,000 pattern-search steps and 300,000 minimal conflicts for menus with three or more actions. For two actions the maximum bipartite comparison of 2,048 by 2,048 is supported. If a search reaches its limit it stops without a conclusion. A large table can occupy the browser during an exact search. The command line is preferable for large batches.
+There are limits of 4,096 rows, 12 candidate sensors, eight actions, two million characters, 400,000 pattern-search steps and 1,000,000 minimal conflicts for menus with three or more actions. For two actions the maximum bipartite comparison of 2,048 by 2,048 is supported. If a search reaches its limit it stops without a conclusion. A large table can occupy the browser during an exact search. The command line is preferable for large batches.
 
 ## Find what would make a failed design work
 

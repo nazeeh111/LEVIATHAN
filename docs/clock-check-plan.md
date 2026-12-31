@@ -1,0 +1,9 @@
+# Does a recording boundary explain the apparent extremes?
+
+After the planned [laser trial](laser-plan.md) we investigated errors larger than 25 m. All five retained Gullfaks blocks whose reference reached 13.6 m contained the same maximum value. In all 39,000 rows that value occurs seven times in six runs, with the last sample of each run at the end of a 20-minute interval. One of the six runs is at the end of the file. We saw the indices, jumps and heights before writing this note. This is a post hoc diagnostic.
+
+Before recomputing the comparative scores, set aside the **entire 101-row block** for each occurrence of the record maximum. Keep the previously defined gap exclusions, unused tail, acquired readings, policy, thresholds, grouping by original time and all other rules. Do not splice a replacement height into a wave. Compare with the original paired spline result. Also report the number of blocks lost and availability of remaining examples at both absolute limits.
+
+For a generic diagnostic, check the observed maximum and minimum separately. Group consecutive identical samples into runs. List the greatest common divisor of gaps between their last observed indices when at least three runs are present. A common period need not be unique. Report its offset, unobserved values and right censoring. Estimate a necessary lower bound on absolute acceleration from finite second differences within uninterrupted triples containing the extreme. Keep the full timestamp grid intact. Missing values cannot be treated as zero.
+
+Apply this test without changing its definition to both laser-study files. The boundary pattern cannot establish a recording fault, a true physical mechanism or the absence of a large wave. Do not use a significance level based on the selected spacing. Exclusion is a sensitivity analysis and cannot replace the original test.

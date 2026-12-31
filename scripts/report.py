@@ -198,9 +198,11 @@ class Book:
                 ("02", "One bit, two commands and an unexpected consequence", "03"),
                 ("03", "Design a measurement for an unfamiliar system", "07"),
                 ("04", "What real observations did to the forecast", "10"),
+                ("05", "The missed crest and the recording clock", "14"),
+                ("06", "What a timing change costs under uncertainty", "18"),
             ]
         ):
-            y = 626 + i * 35
+            y = 621 + i * 29
             self.line(L, y - 20, R, y - 20, "#2A3D45")
             self.text(L, y, head, 9, MINT, BOLD)
             self.text(L + 34, y, label, 11, WHITE, BOLD)
@@ -834,6 +836,657 @@ class Book:
         )
         self.c.showPage()
 
+    def hidden_crest(self):
+        from math import cos, pi, sin
+
+        self.chapter(
+            "Sampling",
+            "The crest between readings",
+            "Three sample rates agree. A wave in the prepared sea still crosses 8 m. One extra measurement settles the question for a class of smooth signals.",
+            "Simulated histories   /   docs/between-samples.md   /   verification/between.py",
+        )
+        series = self.q["trace"]
+        check(series["hz"] == 512, "unexpected trace cadence")
+        levels = series["elevation_nm"]
+        trough = levels[236 * 64]
+        q = self.q["between"]
+        self.text(L, 190, "CREST RELATIVE TO 8 M ABOVE THE 11.5 S TROUGH", 9, TEAL, BOLD)
+        self.text(R, 190, "Micrometres", 9, GREY, REG, "right")
+        x0 = L + 42
+        x1 = R - 13
+        start = 198 * 64
+        indices = range(start - 2, start + 12)
+
+        def x(i):
+            return x0 + (i - start + 2) * (x1 - x0) / 13
+
+        def height(i, other):
+            u = (i - start) / 512
+            return (levels[i] - trough - 8000000000) / 1000 - (
+                500 * sin(8 * pi * u) * cos(4 * pi * u / 19) if other else 0
+            )
+
+        def y(h):
+            return 220 + (100 - h) * 162 / 500
+
+        for t in [-400, -300, -200, -100, 0, 100]:
+            self.line(x0, y(t), x1, y(t), INK if t == 0 else LINE, 1 if t == 0 else 0.6)
+            self.text(x0 - 9, y(t) + 3, str(t), 9, GREY, REG, "right")
+        for i in list(indices)[::3]:
+            self.text(x(i), 399, f"{1000 * (i - start) / 512:.2f}", 9, GREY, REG, "center")
+        for other, col in [(True, RUST), (False, TEAL)]:
+            for i in list(indices)[1:]:
+                self.line(
+                    x(i - 1), y(height(i - 1, other)), x(i), y(height(i, other)), col, 1.8
+                )
+                self.dot(x(i), y(height(i, other)), 1.8, col)
+        ix = q["extra_index"]
+        self.dot(x(start), y(height(start, False)), 4, INK)
+        self.dot(x(ix), y(height(ix, False)), 4, TEAL)
+        self.text(x(start) + 8, y(height(start, False)) + 17, "Same reading", 9, INK, BOLD)
+        self.text(x(ix), y(height(ix, False)) - 10, "One extra read", 9, TEAL, BOLD, "center")
+        self.text(x1, 415, "Milliseconds after 6.75 s", 9, GREY, REG, "right")
+        self.dot(L + 4, 435, 3, TEAL)
+        self.text(L + 14, 438, "Prepared wave", 9, INK, BOLD)
+        self.dot(L + 119, 435, 3, RUST)
+        self.text(L + 129, 438, "Alternative with identical 8 Hz observations", 9, INK, BOLD)
+        self.paragraph(
+            461,
+            "The dots use a 512 Hz grid to illustrate the profiles. A separate proof bounds the full wave over continuous time. The threshold line uses one fixed trough reading in both profiles.",
+            size=10.2,
+            leading=14.2,
+            until=505,
+        )
+        self.table(
+            513,
+            ["Sampling", "Measured maximum", "Conclusion from samples"],
+            [
+                ["8, 16 and 32 Hz", "7.999935 m", "Below 8 m on these grids"],
+                ["64 Hz", "8.000021 m", "Above 8 m"],
+                ["8 Hz plus one reading", "8.000040 m or more", "Exceedance proved"],
+            ],
+            [0.29, 0.29, 0.42],
+            highlight=3,
+        )
+        self.note(
+            650,
+            "A conditional result",
+            "The two smooth histories fit all 289 initial observations and the same 4.2 m/s² acceleration bound. One extra level at 6.76171875 s rules out every below-limit history in this example. The assumed one-nanometre uncertainty belongs to the calculation, far beyond a buoy’s precision.",
+        )
+        self.c.showPage()
+
+    def recovery(self):
+        self.chapter(
+            "Recorded waves",
+            "Spend four more measurements",
+            "Start with 26 of the 101 readings in a short record. Ask for four more. How closely can the observed maximum recover the result using all 101?",
+            "Archive experiment   /   docs/sampling-trial.md   /   verification/retrieval.json",
+        )
+        cases = self.q["retrieval"]["files"]
+        names = [
+            ("spotter-2021-flt.csv", "Spotter 2021"),
+            ("spotter-2024-flt.csv", "Spotter 2024"),
+            ("brisbane_4183_2020-06-01.csv", "Brisbane"),
+            ("tweed_2487_2020-06-01.csv", "Tweed"),
+            ("tweedheads_4225_2020-06-01.csv", "Tweed Heads"),
+        ]
+        self.head(193, "Mean absolute error on the recorded grid")
+        for j, (name, col) in enumerate(
+            [("Uniform", GREY), ("Turning points", RUST), ("Natural spline", TEAL)]
+        ):
+            self.rect(L + 145 * j, 211, 9, 9, col)
+            self.text(L + 145 * j + 15, 219, name, 9, INK, BOLD)
+        self.text(R, 219, "cm", 9, GREY, REG, "right")
+        for i, (key, label) in enumerate(names):
+            top = 243 + 61 * i
+            row = cases[key]
+            self.text(L, top + 12, label, 10.5, INK, BOLD)
+            self.text(L, top + 27, f"{row['eligible']:,} blocks", 9.3, GREY)
+            for j, (method, col) in enumerate(
+                [("uniform", GREY), ("turning", RUST), ("spline", TEAL)]
+            ):
+                value = row["methods"][method]["mae_m"] * 100
+                self.rect(L + 112, top + 13 * j, 324 * value / 20, 8, col)
+                self.text(R, top + 8 + 13 * j, f"{value:.2f}", 9.4, col, BOLD, "right")
+            self.line(L, top + 47, R, top + 47)
+        self.paragraph(
+            560,
+            "A cubic spline selected the most informative readings on average in each file. It beat a fourth comparison, bisection, too. None of its estimated values entered the measured wave. The score uses only the recovered readings.",
+            until=616,
+        )
+        self.note(
+            640,
+            "Where the strong example failed",
+            "Turning points found the hidden crest in one step on page 14. On these 8,700 blocks, a local curvature check with the same assumed acceleration and 5 mm error left 8,693 cases open. Seven contradicted the assumptions. The complete recorded grid is still a sample of the water.",
+        )
+        self.c.showPage()
+
+    def selection(self):
+        self.chapter(
+            "Learning where to look",
+            "Can a learned rule beat a spline?",
+            "On one Brisbane day we learned how consecutive elevations vary together. Six rules competed to choose the next reading. The winner balances estimated gain and uncertainty.",
+            "Sampling transfer   /   docs/record-check.md   /   verification/acquisition.json",
+        )
+        self.head(193, "How four requests change the measured maximum")
+        steps = [
+            (
+                "01",
+                "Predict missing values",
+                "Use the lag correlations and the 26 starting readings to estimate a mean and uncertainty at each unknown row.",
+            ),
+            (
+                "02",
+                "Choose an extremum",
+                "Locate possible complete waves. Favor readings that might extend their range beyond the largest wave already measured.",
+            ),
+            (
+                "03",
+                "Use the answer",
+                "Reveal the chosen row and update the model. After four requests, recompute the height from the 30 measurements alone.",
+            ),
+        ]
+        for i, (number, label, explanation) in enumerate(steps):
+            y = 222 + 48 * i
+            self.text(L, y, number, 10, TEAL, BOLD)
+            self.text(L + 27, y, label, 10.3, INK, BOLD)
+            self.paragraph(
+                y,
+                explanation,
+                width=SPAN - 173,
+                x=L + 173,
+                size=10.1,
+                leading=13.4,
+                until=y + 28,
+            )
+        self.line(L, 362, R, 362)
+        self.head(394, "Mean absolute error in centimetres")
+        archive = self.q["acquisition"]["reports"]
+        external = self.q["laser"]["results"]
+        records = [
+            ("Spotter, 2.5 Hz", archive["ewdm"]),
+            ("Yura, centered", archive["yura_centered"]),
+            ("Gullfaks C", external["gfaks89.dat"]),
+            ("WAT, 4 Hz", external["sea.dat"]),
+        ]
+        rows = []
+        for name, r in records:
+            a = r["scores"]["both"]
+            b = r["scores"]["spline"]
+            lo, hi = a["interval_m"]
+            rows.append(
+                [
+                    name,
+                    str(r["eligible"]),
+                    f"{100 * a['mae_m']:.2f}",
+                    f"{100 * b['mae_m']:.2f}",
+                    f"{100 * lo:+.2f} to {100 * hi:+.2f}",
+                ]
+            )
+        self.table(
+            415,
+            ["Record", "Blocks", "Learned", "Spline", "Paired interval"],
+            rows,
+            [0.265, 0.14, 0.165, 0.15, 0.28],
+            dy=26,
+        )
+        self.paragraph(
+            570,
+            "The intervals resample groups of adjacent blocks. Negative differences favor the learned rule. The initial Yura measurements never crossed the stored zero. That test had no eligible cases. Centering on the starting readings was an exploratory follow-up.",
+            size=10.5,
+            leading=14.4,
+            until=628,
+        )
+        self.note(
+            648,
+            "The answer depends on the question",
+            "On the Spotter record the learned rule caught 348 of 383 increases of at least 5%, compared with 336 for the spline. Both made two false calls. The learned rule had a larger 95th percentile error, and its mean advantage was uncertain. At 4 Hz it lost to both cubic splines.",
+        )
+        self.c.showPage()
+
+    def clock_pattern(self):
+        self.chapter(
+            "Recording integrity",
+            "A peak on the recording clock",
+            "On the original Gullfaks C laser record the learned rule seemed to win. Its worst error exceeded 25 m. Investigating that error changed the interpretation.",
+            "Gullfaks C   /   Dr S. Haver, STATOIL   /   verification/clock_pattern.py",
+        )
+        r = self.q["clock_study"]["cases"]["gfaks89.dat"]
+        high = r["clock"]["high"]
+        self.head(192, "Six runs at one recorded maximum")
+        self.text(L, 215, "Numbered 20-minute intervals from the first sample", 10, GREY)
+        self.text(R, 215, "Amber marks a run end", 10, GOLD, BOLD, "right")
+        w = SPAN / 13
+        ends = {k // 3000 for k in high["first_ends"]}
+        gaps = self.q["clock_raw"]["gfaks89.dat"]["gaps"]
+        for k in range(13):
+            x = L + k * w
+            missing = any(lo <= k * 3000 and 3000 * (k + 1) <= hi for lo, hi in gaps)
+            if missing:
+                self.text(x + w / 2, 252, "Gap", 9, GREY, REG, "center")
+                continue
+            active = k in ends
+            self.rect(x, 229, w - 2, 35, "#F5E9D2" if active else LIGHT)
+            if active:
+                self.rect(x + w - 4, 229, 2, 35, GOLD)
+            self.text(
+                x + w / 2 - 1, 252, str(k + 1), 10, GOLD if active else GREY, BOLD, "center"
+            )
+        self.paragraph(
+            289,
+            "All five recorded waves of at least 13.6 m touched this maximum. Seven identical readings form six runs, each ending one sample before a boundary. Removing the unfinished run at the end leaves the same 20-minute spacing.",
+            size=10.6,
+            leading=14.5,
+            until=345,
+        )
+        self.head(378, "How few blocks can reverse the ranking?")
+        rows = []
+        for key, label in (
+            ("all", "All eligible"),
+            ("without_high", "Set the high aside"),
+            ("without_low", "Set the low aside"),
+        ):
+            q = r["comparison"][key]
+            rows.append(
+                [
+                    label,
+                    str(q["blocks"]),
+                    f"{100 * float(q['learned_m']):.2f}",
+                    f"{100 * float(q['spline_m']):.2f}",
+                    str(q["reverse_blocks"]),
+                ]
+            )
+        self.table(
+            400,
+            ["Comparison", "Blocks", "Learned (cm)", "Spline (cm)", "To reverse"],
+            rows,
+            [0.29, 0.13, 0.21, 0.19, 0.18],
+            dy=27,
+            highlight=2,
+        )
+        self.paragraph(
+            530,
+            "Each exclusion removes whole 101-row blocks after the comparison. The last column gives the smallest further number of blocks whose removal can reverse that row. The largest paired differences favoring the winner are enough to check the minimum.",
+            until=597,
+        )
+        self.note(
+            622,
+            "A reason to inspect the instrument",
+            "A triple touching the maximum would require at least 358 m/s² of elevation acceleration if the clock and readings were exact. The archive reports calibration issues. The specific cause remains open. A raw device log or a second synchronized sensor could distinguish explanations.",
+        )
+        self.c.showPage()
+
+    def joint(self):
+        self.chapter(
+            "Control under uncertainty",
+            "The price of imperfect information",
+            "The same six probes can guide either solution. One revision of 413 ms works. Allowing two revisions brings the largest one down to 162 ms.",
+            "Analytical bounds   /   docs/combined-design.md   /   verification/authority.py",
+        )
+        self.head(192, "Minimum change in a stored delay")
+        self.text(
+            L,
+            213,
+            "628 surveyed sites   /   1,024 prepared seas   /   whole milliseconds",
+            10,
+            GREY,
+        )
+        for i, (title, ms, col) in enumerate(
+            [
+                ("One pair, exact knowledge", 258, GREY),
+                ("One pair, 55 cm error", 413, RUST),
+                ("Two pairs, exact knowledge", 133, GREY),
+                ("Two pairs, 55 cm error", 162, TEAL),
+            ]
+        ):
+            row = 251 + 37 * i
+            self.text(L, row, title, 10.2, INK, BOLD)
+            self.rect(L + 154, row - 11, 273, 13, LINE)
+            self.rect(L + 154, row - 11, 273 * ms / 425, 13, col)
+            self.text(R, row, f"{ms} ms", 11, col, BOLD, "right")
+        self.paragraph(
+            397,
+            "Each revision is added to the same pair in both launch programs. The final delay remains within ±260 ms. For example, a change of -413 ms moves one setting from +260 ms to -153 ms. A second prepared launch is required.",
+            size=10.6,
+            until=455,
+        )
+        self.head(479, "Which action works in both worlds?")
+        self.table(
+            499,
+            ["Correction", "World 128", "World 384", "Shared choice"],
+            [
+                ["258 ms", "B", "Keep", "None"],
+                ["2 × 133 ms", "B", "Keep", "None"],
+                ["413 ms", "A or B", "A, B or keep", "A or B"],
+                ["2 × 162 ms", "A or B", "B or keep", "B"],
+            ],
+            [0.26, 0.23, 0.25, 0.26],
+            dy=25,
+            highlight=4,
+        )
+        self.note(
+            647,
+            "Why every elevation gauge can fail",
+            "These two seas differ by less than 1.072 m everywhere and at every time in the linear pilot. Even an adaptive sensor can receive the same midpoint report at ±55 cm error. The revised programs remove the need to distinguish the seas. Keep means no change.",
+        )
+        self.c.showPage()
+
+    def exposure(self):
+        self.chapter(
+            "Spatial resolution",
+            "Move the comparison point",
+            "In world 296, program A with a 68 ms timing correction introduces no new 8 m wave at any of the 625 sites. Move one comparison point two centimetres south and that changes.",
+            "Continuous linear time   /   docs/combined-design.md   /   verification/sites.py",
+        )
+        self.head(197, "World 296, east coordinate 288 m")
+        a = self.q["sites"]["extra"]
+        names = [
+            ("untreated", "Unchanged"),
+            ("A68", "A + 68 ms"),
+            ("A200", "A + 200 ms"),
+            ("A258", "A + 258 ms"),
+        ]
+        rows = []
+        for code, label in names:
+            at = self.q["position"]["south_mm"][code]["0"]
+            rows.append(
+                [
+                    label,
+                    f"{float(at[1]):.6f}",
+                    *[f"{q['height_um'][1] / 1e6:.6f}" for q in a[code][:2]],
+                ]
+            )
+        self.table(
+            220,
+            ["Timing", "-240 m", "-240.02 m", "-246 m"],
+            rows,
+            [0.34, 0.22, 0.22, 0.22],
+            highlight=2,
+        )
+        self.paragraph(
+            386,
+            "The columns show upper endpoints in metres, shown to one micrometre. Each printed value above 8 also has a lower bound above 8. At 12 mm south A68 stays below 8 m. At 13 mm south the height exceeds it.",
+            size=10.5,
+            until=445,
+        )
+        self.head(474, "The second challenge is changing the physics")
+        self.paragraph(
+            498,
+            "The cubic solver reverses part of the story. In world 296 the original command A had no new sampled exceedance on either grid. In world 5, B with a 68 ms correction still introduced an 8 m wave at (-48,72) m. The critical point in the linear experiment was 24 m farther west.",
+            until=578,
+        )
+        self.note(
+            612,
+            "The scope of the guarantee",
+            "The inner calculation covers the continuous square and time interval. Outside, the proof covers a finite list of positions. Pre-existing high waves may remain. The added points were selected after exploring failures. The intervention does not establish a safe area at sea.",
+        )
+        self.c.showPage()
+
+    def transfer_control(self):
+        self.chapter(
+            "Nonlinear transfer",
+            "A smaller wave can still shift risk",
+            "Change the linear model to a third-order free surface. Check the inner range at 169 points and compare each of 628 wider sites with its own untreated history.",
+            "Numerical comparison   /   docs/transfer-control.md   /   verification/transfer.py",
+        )
+        values = self.q["control_check"]
+        self.head(192, "The permitted actions on a different model")
+        rows = []
+        for phase, n in (("coarse", 96), ("fine", 144)):
+            for k, label in (("2", "Two pairs"), ("1", "One pair")):
+                q = values[phase][k]
+                rows.append(
+                    [
+                        f"{n} × {n}",
+                        label,
+                        str(q["count"]),
+                        str(q["inner"]),
+                        str(q["added"]),
+                        str(q["passed"]),
+                    ]
+                )
+        self.table(
+            213,
+            ["Grid", "Design", "Tested", "Inner fail", "New site", "Passed"],
+            rows,
+            [0.16, 0.22, 0.14, 0.16, 0.17, 0.15],
+            dy=26,
+        )
+        self.paragraph(
+            365,
+            "The 96-grid tests cover 98 selected seas for the two-pair design and seven anchors for one pair. The 144-grid repeats include those anchors and selected stress cases. These counts cannot estimate the relative risk of the two designs.",
+            size=10.5,
+            leading=14.6,
+            until=418,
+        )
+        self.head(447, "Where an intervention changed the classification")
+        cases = [r for r in self.q["guarded"]["coarse"] if r["worst"]]
+        changes = []
+        for r in cases:
+            j, low, high = r["worst"]
+            check(j < 625, "Location outside main grid")
+            coord = f"({j % 25 * 24 - 288}, {j // 25 * 24 - 288})"
+            changes.append([str(r["word"]), r["command"], coord, f"{low:.4f}", f"{high:.4f}"])
+        self.table(
+            466,
+            ["World", "Action", "Site (m)", "Before (m)", "After (m)"],
+            changes,
+            [0.16, 0.16, 0.26, 0.21, 0.21],
+            dy=25,
+        )
+        self.paragraph(
+            616,
+            "All four coarse failures occurred outside the inner square. Each action had kept the sampled inner range below 8 m. The original wider-site test used linear evolution.",
+            size=10.4,
+            leading=14,
+            until=658,
+        )
+        self.note(
+            674,
+            "Exclude the observed failures and try again",
+            "World 5 needs B1, so no sensor can rescue the one-pair menu. The two-pair menu still admits a rule using the same six sensors. This checks the linear table with observed exclusions. Most nonlinear cases remain untested.",
+        )
+        self.c.showPage()
+
+    def triggers(self):
+        self.chapter(
+            "Design the next experiment",
+            "Test every sea the gauges permit",
+            "A proposed replacement must also work when the sensors cannot tell two seas apart. Compare all reports consistent with world 4 or 846 at ±55 cm error per reading.",
+            "Follow-up comparison   /   docs/ambiguity.md   /   verification/ambiguity.py",
+        )
+        data = self.q["ambiguity"]
+        extension = self.q["ambiguity_check"]["extension"]
+        self.head(192, "A single alternative across two sets of reports")
+        self.paragraph(
+            216,
+            "Intersect the six intervals of each possible pilot with those of either trigger. Thirteen worlds can share a report. A2 is the only action common to both entire sets in the updated coarse table. For the second set alone the launch can also remain unchanged.",
+            size=10.4,
+            leading=14.3,
+            until=268,
+        )
+        self.text(L, 294, "World", 9, GREY, BOLD)
+        self.text(L + 64, 294, "Trigger", 9, GREY, BOLD)
+        self.text(L + 142, 294, "Inner range at 144 × 144", 9, GREY, BOLD)
+        self.text(R - 58, 294, "Before", 9, GREY, BOLD, "right")
+        self.text(R, 294, "A2 (m)", 9, TEAL, BOLD, "right")
+        self.line(L, 304, R, 304)
+        fine = {(row["word"], row["command"]): row for row in data["fine"]}
+        max_val = max(r["inner"] for r in data["fine"])
+        scale = 230 / max(max_val, 8)
+        left = L + 141
+        self.line(left + 8 * scale, 307, left + 8 * scale, 578, RUST, 1)
+        for n, name in enumerate(data["design"]["worlds"]):
+            w = int(name)
+            trigger = next(
+                key for key, ids in data["design"]["neighborhoods"].items() if name in ids
+            )
+            a = fine[w, "untreated"]["inner"]
+            b = fine[w, "A2"]["inner"]
+            y = 319 + n * 21
+            self.text(L, y + 3, name + (" *" if w in extension else ""), 9.7, INK, BOLD)
+            self.text(L + 74, y + 3, trigger, 9.7, GREY)
+            self.line(left, y, left + 230, y, LINE, 0.4)
+            self.line(left + a * scale, y, left + b * scale, y, GREY, 1.4)
+            self.dot(left + a * scale, y, 3.3, GREY)
+            self.dot(left + b * scale, y, 2.7, TEAL)
+            self.text(R - 58, y + 3, f"{a:.3f}", 9.8, GREY, REG, "right")
+            self.text(R, y + 3, f"{b:.3f}", 9.8, TEAL, BOLD, "right")
+        self.text(
+            L,
+            600,
+            "* Nine additional cases. The red line marks 8 m. An inner reduction is only one test.",
+            9.6,
+            GREY,
+        )
+        totals = self.q["ambiguity_check"]
+        low = totals["coarse"]["all"]["2"]["passed"]
+        high = totals["fine"]["all"]["2"]["passed"]
+        self.note(
+            631,
+            "What the repeated simulations establish",
+            f"A2 passed both sampled tests in {low} of 13 coarse and {high} of 13 finer cases. The trigger sets use the same prepared pilot. The comparison does not cover arbitrary seas, continuous nonlinear time, breaking or the dynamics of an ocean actuator.",
+        )
+        self.c.showPage()
+
+    def ask(self):
+        self.chapter(
+            "Sequential decisions",
+            "Five readings from six gauges",
+            "All six installed gauges are needed if their use is fixed in advance. If each answer can guide the next request, five suffice in the worst case. Four cannot guarantee a decision.",
+            "Conditional query strategy   /   docs/adaptive.md   /   verification/adaptive.py",
+        )
+        proof = self.q["strategy_veto2"]
+        check(
+            proof["conservative"]["cost"] == 5 and proof["status"] == "guaranteed",
+            "Incorrect query result",
+        )
+        self.head(193, "One sequence that forces the full cost")
+        self.paragraph(
+            215,
+            "Two timing revisions, with the observed cubic failures excluded. Each request costs one unit. All six readings are available at startup with up to 0.55 m error. The adversary keeps at least one state consistent with every answer.",
+            size=10.5,
+            leading=14.5,
+            until=259,
+        )
+        self.text(L, 281, "Gauge", 9, GREY, BOLD)
+        self.text(L + 100, 281, "Reply (m)", 9, GREY, BOLD, "right")
+        self.text(
+            L + 122, 281, "Fraction still possible, on a square-root scale", 9, GREY, BOLD
+        )
+        self.text(R, 281, "Worlds", 9, GREY, BOLD, "right")
+        self.line(L, 291, R, 291)
+        trace = self.interrogate(4, True)
+        sample = self.interrogate(846, False)
+        check(
+            trace["actions"] == ["A2"] and len(trace["history"]) == 5,
+            "Unexpected worst response",
+        )
+        check(
+            sample["actions"] == ["Unchanged"]
+            and sample["history"][-1]["compatible"] == 28
+            and [r["sensor"] for r in sample["history"]] == ["P1", "P3", "P2"],
+            "Unexpected alternate branch",
+        )
+        data = [("Start", "-", 1024)] + [
+            (item["sensor"], item["value"], item["compatible"]) for item in trace["history"]
+        ]
+        for i, (sensor, value, n) in enumerate(data):
+            y = 313 + i * 28
+            self.text(L, y, sensor, 10.5, INK, BOLD)
+            self.text(L + 100, y, value, 10.3, INK, REG, "right")
+            self.rect(L + 122, y - 9, 305, 9, LIGHT)
+            self.rect(L + 122, y - 9, 305 * (n / 1024) ** 0.5, 9, TEAL if i else GREY)
+            self.text(R, y, f"{n:,}", 10.5, INK, BOLD, "right")
+        self.paragraph(
+            489,
+            "The remaining world permits A2. A different first reply changes the path. On a sample from world 846 the same strategy stops after P1, P3 and P2. It can leave the launch unchanged even with 28 worlds still possible.",
+            size=10.7,
+            leading=14.5,
+            until=538,
+        )
+        self.head(565, "How to check the minimum")
+        self.paragraph(
+            588,
+            "For an upper bound, check every possible answer at each requested sensor. A closed interval endpoint always covers at least the cases explained by an interior reading. For the lower bound, at one unit less a possible reply defeats every affordable next choice. The two branching records can be checked without repeating the optimization.",
+            size=10.5,
+            leading=14.3,
+            until=649,
+        )
+        self.note(
+            673,
+            "A limit on questions, with a fixed inventory",
+            "The proof assumes the instruments are already there. It prices access to each reading. The same method accepts different prices and lost replies. It does not model the elapsed time for adaptive communication.",
+        )
+        self.c.showPage()
+
+    def interrogate(self, world, hard):
+        """Reconstruct two routes from the checked loss and reply tables."""
+        proof = self.q["strategy_veto2"]["conservative"]
+        pilot = self.q["joint"]["levels_um"]
+        original = self.q["continuous"]["hits"]["untreated"]
+        extra = self.q["sites"]["extra"]["untreated"]
+        forbidden = {tuple(x) for x in self.q["control_check"]["vetoes"]}
+        commands = ("A2", "B2", "untreated")
+
+        def choices(i):
+            old = set(original.get(str(i), []))
+            old.update(j for j, r in enumerate(extra, 625) if i in r["exposed"])
+            result = set()
+            for k in commands:
+                item = (
+                    self.q["menus"]["loss"]
+                    if k == "untreated"
+                    else self.q["co_design"]["inner_um"]
+                )
+                if item[k][i][1] >= 8000000 or (i, k) in forbidden:
+                    continue
+                if (
+                    k == "untreated"
+                    or set(self.q["co_design"]["hits"][k].get(str(i), [])) <= old
+                ):
+                    result.add(k)
+            return result
+
+        allowed = list(map(choices, range(1024)))
+        rows = set(range(1024))
+        support = {i for i in rows if len(allowed[i]) < 3}
+        history = []
+        up = down = 0
+
+        def compatible(selected, j, x):
+            return {
+                i for i in selected if pilot[j][i][0] - 550000 <= x <= pilot[j][i][1] + 550000
+            }
+
+        def action():
+            return [
+                key if key != "untreated" else "Unchanged"
+                for key in commands
+                if all(key in allowed[i] for i in rows)
+            ]
+
+        while not action():
+            j, steps = proof["upper"][up]
+            if hard and len(history) + 1 < proof["cost"]:
+                _, x, down = next(r for r in proof["lower"][down] if r[0] == j)
+            elif hard:
+                x = pilot[j][min(rows)][0]
+            else:
+                x = sum(pilot[j][world]) // 2
+            rows = compatible(rows, j, x)
+            check(rows, "Missing branch")
+            history.append(
+                dict(sensor=f"P{j + 1}", value=f"{x / 1e6:.6f}", compatible=len(rows))
+            )
+            if not action():
+                needed = compatible(support, j, x)
+                v, up = next(
+                    (v, target) for v, target in steps if needed <= compatible(support, j, v)
+                )
+                support = compatible(support, j, v)
+        return dict(history=history, actions=action())
+
     def closure(self):
         self.chapter(
             "Reproduction",
@@ -878,7 +1531,7 @@ class Book:
         )
         self.paragraph(
             673,
-            "Derived data credited to the State of Queensland and the Marine Institute under CC BY 4.0, waveTools under MIT and The Next Wave under CC0. Yura was provided by H. Tomita, Ship Research Institute, Japan, for non-commercial use. See docs/data.md for links, transformations and the 55 original inputs.",
+            "The State of Queensland and Marine Institute provide data under CC BY 4.0, waveTools under MIT and The Next Wave under CC0. The Yura and Gullfaks C files are for non-commercial use, courtesy of H. Tomita, Ship Research Institute, Japan, and Dr S. Haver, STATOIL, Norway. See docs/data.md for all 59 inputs including the Sofar Ocean examples.",
             size=9.7,
             leading=13.5,
             until=744,
@@ -903,10 +1556,19 @@ class Book:
             self.clocks,
             self.alerts,
             self.field,
+            self.hidden_crest,
+            self.recovery,
+            self.selection,
+            self.clock_pattern,
+            self.joint,
+            self.exposure,
+            self.transfer_control,
+            self.triggers,
+            self.ask,
             self.closure,
         ):
             chapter()
-        check(self.no == 14, "missing report page")
+        check(self.no == 23, "missing report page")
         self.c.save()
         return self.buffer.getvalue()
 

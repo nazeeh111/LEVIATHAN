@@ -4,6 +4,8 @@ Start with the [two seas](phase-twins.md) if you are interested in what is knowa
 
 For a new physical system, start with the [decision designer](planner.md). Supply bounds on instruments and possible losses. Ask which readings are indispensable, test against another file and check the result without the app.
 
+For an unfamiliar recording, start with [the clock check](record-check.md). For an ambiguous event in sparse data, [ask for one additional measurement](between-samples.md). For a repeated experiment, compare the [price of changing commands and measuring more precisely](combined-design.md).
+
 ## Experiments in the instrument
 
 The paths below are URL fragments. For example, opening the downloaded HTML with `#control/decision` at the end of its local address goes to the one-bit intervention. The navigation works without an internet connection.
@@ -20,10 +22,15 @@ The paths below are URL fragments. For example, opening the downloaded HTML with
 | `#forecasts/coast` | Compare fresh and delayed remote buoy data | [Queensland](coast.md) |
 | `#forecasts/ireland` | Price the information gained by waiting | [Irish timing](amets.md) |
 | `#control` | Shift launch phases, find displaced risk and simulate a bounded actuator | [Retiming](launch-limits.md) · [Device](field-instruments.md#decision-test-on-an-illustrative-device) |
+| `#control/samples` | Locate a missed crest or import an irregular trace | [Bounds and requests](between-samples.md) · [Field retrieval](sampling-trial.md) |
+| `#control/records` | Check a recording, challenge a ranking and choose measurements | [Gullfaks C](record-check.md) |
+| `#control/repair` | Compare menus on 1,024 worlds and test a different propagation law | [Timing and measurement](combined-design.md) · [Cubic transfer](transfer-control.md) |
 | `#control/limits` | Edit all 48 incident pairs and stress the saved schedules | [Launch stress](launch-stress.md) |
 | `#control/decision` | Choose an action from a noisy pilot reading | [One bit](decisions.md) · [Transfer](policy-stress.md) |
 | `#control/survey` | Compare 625 identical positions under matched untreated and controlled launches | [Survey](policy-stress.md) |
 | `#design` | Find an affordable sensor panel or an explicit incompatible set | [Designer](planner.md) · [Startup sign](startup.md) |
+| `#design/veto2` | Request one reading at a time or ask which other states could produce the same report | [Sequential proof](adaptive.md) · [Thirteen cases](ambiguity.md) |
+| `#design/dual` | Choose measurements with two timing revisions and 628 wider constraints | [Survey tables](planner.md#test-control-under-wider-constraints) |
 | `#design/relocate` | Move two sensors to avoid six observed failures | [Wider decisions](secondary-risk.md) |
 | `#design/retain` | Retain the original sensor and inspect why two more are needed | [Cover argument](secondary-risk.md#why-keeping-a-good-instrument-can-cost-another) |
 | `#design/scan` | Search 74,112 positions for a measurement or just its sign | [Coordinate reader](startup.md#move-the-instrument) |
@@ -45,6 +52,8 @@ Plans describe intended tests at the time they were written. Follow-ups that saw
 
 | Study family | Original and follow-up plans |
 |---|---|
+| Sampling and record integrity | [First trial](sampling-trial-plan.md), [learned policy](active-sampling-plan.md), [datum amendment](active-sampling-amendment.md), [laser trial](laser-plan.md), [clock diagnostic](clock-check-plan.md) |
+| Wider constraints | [Full survey](full-survey-plan.md), [time refinement](continuous-survey-plan.md), [timing transfer](adjustment-transfer-plan.md), [actuation](actuation-plan.md), [nonlinear check](guard-transfer-plan.md), [vetoes](transfer-veto-plan.md), [ambiguous reports](ambiguity-plan.md), [sequential requests](adaptive-plan.md) |
 | Sea-state and rare-event forecasts | [Initial protocol](protocol.md), [threshold pooling](followup.md), [first onset](onsets-plan.md), [paired Queensland](coast-plan.md), [AMETS](amets-plan.md) |
 | Displacement | [Orbital projection](orbital-plan.md), [SWIFT](array-plan.md), [delivery delay](latency-plan.md) |
 | What a sensor can know | [Grouped nonlinear test](nonlinear-plan.md), [refinement](refinement-plan.md), [sensor budget](sensor-budget-plan.md), [orthogonal lines](cross-plan.md), [target interval](target-plan.md), [spectral comparison](spectral-family-plan.md) |

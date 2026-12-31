@@ -1,6 +1,8 @@
 # How the claims were challenged
 
-The project uses internal analysis plans and reproducible checks. A plan records the decisions made before a particular calculation and the earlier results that motivated it. These plans were kept in local development before the first public snapshot. They have no independent public timestamp. The checks are computational and analytical. They do not constitute peer review, external reproduction by another lab, or operator acceptance.
+In the second study, changing the observational resolution changed the decision. A 67 ms timing correction survived checks at 8, 16 and 32 Hz but [failed in continuous time](between-samples.md). The 68 ms repair passed at the surveyed points and [failed a few millimetres away](combined-design.md). At Gullfaks C, [one block could reverse a model ranking](record-check.md). The original counts, alternate measurement assumptions, negative tests and follow-ups remain visible.
+
+The project uses internal analysis plans and reproducible checks. A plan records the decisions made before a particular calculation and the earlier results that motivated it. These plans were kept in local development before the corresponding public release. They have no independent public timestamp. The checks are computational and analytical. They do not constitute peer review, external reproduction by another lab, or operator acceptance.
 
 ## What changed in review
 
@@ -26,6 +28,19 @@ A separate check of the probe search distinguished full-valued readings from a s
 ## Repositioning review
 
 An independent calculation checked the continuous cell bounds, six exclusions, seven candidate location tables, both grids and the conflict counts. The review identified the need to report a separate one-probe precision comparison at (333,390) m. The [revised result](secondary-risk.md) also identifies reused simulations and hazards that remain when no new point crosses the threshold.
+
+## Timing, retrieval and decision checks in 0.2
+
+| Challenge | Result and effect |
+|---|---|
+| Could the 67 ms command be adequate when three sampling rates agree? | A continuous calculation found a missed exceedance in 296. The [two compatible histories](between-samples.md) explain why another reading was necessary. |
+| Do the 628-site conclusions depend on rounding the sensors or the losses? | An additional [lower witness](adaptive.md#does-numerical-rounding-decide-the-minimum) favors the controller on both counts and still rules out four requests. Each omitted gauge also leaves a concrete conflicting pair. |
+| Can two correct implementations hide different requests behind equal averages? | Each of the four requests and the final height were checked separately in Python and JavaScript on 449 eligible WAFO blocks for both policies. The [clock result](record-check.md) retains the original full population alongside its post hoc sensitivity. |
+| Can a summary report a false paired height? | A deliberately changed maximum and an incorrect site index exposed missing checks. The [comparison](transfer-control.md) now includes a separate record for all nine new site exposures. Both surveys and the additional thirteen-world test were checked against all local field values. |
+| Could a caller alter the certificate with a low decimal precision? | An embedded verifier inherited an ambient six-digit context in a counterexample. The three decision readers now use their own context. [Regression tests](../tests/test_review_bounds.py) also reject duplicate observations supplied as a sequence. |
+| Is the replacement necessary for every report? | The initial assumption was too strong. The eight states around trigger 846 also permit leaving the launch unchanged. Only A2 covers the union of [both trigger sets](ambiguity.md). |
+
+All references to locations and times are conditional on the respective input files and numerical conventions. The field records contain no measurement of a launch intervention. No identified extreme was independently certified as an ocean event by these numerical checks.
 
 ## Reading the checks
 

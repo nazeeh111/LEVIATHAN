@@ -2,6 +2,34 @@
 function guide() {
   if (playback) playback.pause()
   const docs = [
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/adaptive.md',
+      'Why five sequential readings can be enough',
+    ],
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/ambiguity.md',
+      'How to choose the next simulation',
+    ],
+    [
+      'https://github.com/wafo-project/pywafo/blob/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/info.py',
+      'Gullfaks C · Dr S. Haver, STATOIL · non-commercial data and WAT example',
+    ],
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/record-check.md',
+      'Laser record and sampling comparison',
+    ],
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/between-samples.md',
+      'Continuous waves and sampling checks',
+    ],
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/combined-design.md',
+      'Measurement and control results',
+    ],
+    [
+      'https://github.com/sofarocean/spotter-sd-parser/tree/aac3c476a2e2a99360a385fe6d257baefab160bc/example_data',
+      'Spotter retrieval study · Sofar Ocean',
+    ],
     ['https://github.com/nazeeh111/LEVIATHAN', 'LEVIATHAN · source and installation'],
     [
       'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/index.md',

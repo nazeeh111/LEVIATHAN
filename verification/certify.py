@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 
 S = 10**68
@@ -84,6 +85,9 @@ def rotate(a, b):
     return sub(mul(a[0], b[0]), mul(a[1], b[1])), add(mul(a[0], b[1]), mul(a[1], b[0]))
 
 
+# Many positions and probes use identical interval factors. Cache exact
+# immutable inputs and results, without rounding the argument.
+@lru_cache(maxsize=16384)
 def circular(angle):
     """cos and sin, Taylor on [-1/2,1/2], then six exact double angles."""
     check(max(map(abs, angle)) <= 32 * S, "angle outside reduction range")

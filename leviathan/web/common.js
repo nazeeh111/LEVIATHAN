@@ -369,7 +369,16 @@ function render(stay = false) {
   if (!stay && page === 'discovery')
     state.discovery.section = ['response', 'masks'].includes(section) ? section : 'symbols'
   if (!stay && page === 'control')
-    state.control.section = ['limits', 'decision', 'survey'].includes(section) ? section : 'tank'
+    state.control.section = [
+      'limits',
+      'decision',
+      'survey',
+      'repair',
+      'samples',
+      'records',
+    ].includes(section)
+      ? section
+      : 'tank'
   if (!stay && page === 'sensors')
     state.sensors.section = ['limits', 'stress', 'design', 'cross'].includes(section)
       ? section

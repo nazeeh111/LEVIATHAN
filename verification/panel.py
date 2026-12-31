@@ -13,11 +13,22 @@ import hashlib
 import itertools
 import json
 import re
-from decimal import Decimal
-from functools import cache
+from decimal import Context, Decimal, localcontext
+from functools import cache, wraps
 from pathlib import Path
 
 D = Decimal
+
+
+def exact_decimals(fn):
+    """Isolate bounded fixed-point calculations from the caller's precision."""
+
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        with localcontext(Context(prec=40)):
+            return fn(*args, **kwargs)
+
+    return wrapped
 
 
 def check(ok, message):
@@ -32,7 +43,7 @@ def numeric(s, measured=False):
         "bad decimal",
     )
     value = D(s)
-    check(abs(value) <= (2_000_000 if measured else 1_000_000), "decimal out of range")
+    check(value.copy_abs() <= (2_000_000 if measured else 1_000_000), "decimal out of range")
     return value
 
 
@@ -133,6 +144,7 @@ def panels(sensors, available, needed, missing):
     return frontier
 
 
+@exact_decimals
 def verify(table, record, test=None):
     sensors, actions, worlds = parse(table)
     check(
@@ -224,7 +236,7 @@ def verify(table, record, test=None):
             for core in itertools.product(*(blocks[b] for b in family)):
                 counts[len(core) - 1] += 1
                 check(
-                    sum(counts) <= (4194304 if len(actions) <= 2 else 300000),
+                    sum(counts) <= (4194304 if len(actions) <= 2 else 1000000),
                     "proof search too large",
                 )
                 spread = gaps(core, available)

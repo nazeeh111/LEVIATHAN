@@ -1,0 +1,18 @@
+{
+  "gfaks89.dat": {
+    "bytes": 1287000,
+    "git_blob": "5c07ddb3ae3e4b4eb1ad8be7cdfb92c93b3164ff",
+    "sha256": "f57f540b96d53db8ab8634f6df07a20e4965b811d5c7e033d4a3ad77e5d153ea",
+    "source": "wafo",
+    "station": "gullfaks-c",
+    "url": "https://raw.githubusercontent.com/wafo-project/pywafo/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/gfaks89.dat"
+  },
+  "sea.dat": {
+    "bytes": 314292,
+    "git_blob": "06cc49b1d15bff0b7c5e7fa22ab03e11bc89e9dd",
+    "sha256": "dc7a04f4edf4bfdee08f1a692754edff61bfd6dc2bf0a3d71cb4b1de4443031e",
+    "source": "wafo",
+    "station": "wat",
+    "url": "https://raw.githubusercontent.com/wafo-project/pywafo/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/sea.dat"
+  }
+}

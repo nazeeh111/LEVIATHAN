@@ -1,0 +1,11 @@
+# When can the next reading depend on the previous one?
+
+This calculation follows the 628-site timing corrections and the nonlinear [exclusion test](transfer-veto-plan.md). The six available startup gauges were chosen for these problems. On the updated two-pair table a preliminary calculation found that five sequential requests might suffice while four fail. The fixed-panel minimum is six. This prompted a separate verification. No general claim about the best placement of adaptive gauges is intended.
+
+## Claims to test
+
+1. Fix the menu of six startup instruments in the joint problem. Read each at most once. There is no physical movement between queries. Pay each instrument's stated cost on request, including an unsuccessful request. The signals already exist at the cutoff and processing order has no time cost. Require strict loss below the limit for every compatible report. Allow an adversary to choose a hidden state, bounded measurement errors and up to a stated number of known missing replies. Select the next sensor or the final action based only on observations so far.
+2. Prove matching upper and lower bounds on the minimum worst-case cost at ±0.55 m for the single, dual and two-pair exclusion tables. Keep the failed one-pair table as a negative control. Use the same code on a small unrelated interval problem, including non-unit costs and missing responses. Check by enumerating every possible small report, including endpoints.
+3. Distinguish the fixed menu of sensors from free placement. For the unmodified 67 ms successor at 68 ms and the two 628-site designs, test whether a single list of weighted sign differences can exclude **any three fixed startup gauges**, using a tighter interpolation error specific to the sign groups that actually change. We already found candidate weights with a numerical search. Recheck from the stored command tables and integer enclosures, without relying on the optimizer's scores. This lower bound cannot be used for an adaptive choice of physical position.
+
+Keep the linear pilot. Use rejection rather than a guess if the search exceeds its limits or a new reading is incompatible with every state. An exact result for the finite worlds cannot certify conditions between unlisted states. Adaptive access to archived readings cannot supply lead time.

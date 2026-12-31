@@ -13,7 +13,8 @@ from .publication import chart_hash, check_public, release
 from .records import read, serialize
 from .workflow import JOBS, ROOT, checked, stages
 
-SOURCES = {**CORE_SOURCES, **extended.COAST, **extended.AMETS}
+ADDITIONAL = {**read(ROOT / "spotter-sources.json"), **read(ROOT / "laser-sources.json")}
+SOURCES = {**CORE_SOURCES, **extended.COAST, **extended.AMETS, **ADDITIONAL}
 WEB = ROOT / "web"
 PREFIX = "const Study = "
 SCHEMA = "leviathan.study/1"
@@ -21,6 +22,40 @@ CHECKS = ROOT / "verification"
 if not CHECKS.is_dir():
     CHECKS = ROOT.parent / "verification"
 RECEIPTS = {
+    "position": "position-receipt.json",
+    "selection": "selection.json",
+    "acquisition": "acquisition.json",
+    "laser": "laser.json",
+    "clock_study": "clock-study.json",
+    "clock_raw": "clock-raw.json",
+    "guarded": "guarded.json",
+    "control_check": "control-check.json",
+    "ambiguity": "ambiguity.json",
+    "ambiguity_check": "ambiguity-check.json",
+    "common": "common-receipt.json",
+    "strategy_check": "strategy-check.json",
+    "strategy_floor": "strategy-floor.json",
+    "added_waves": "added-waves.json",
+    "strategy_single": "adaptive-single.json",
+    "strategy_dual": "adaptive-dual.json",
+    "strategy_veto1": "adaptive-veto1.json",
+    "strategy_veto2": "adaptive-veto2.json",
+    "repair": "repair-receipt.json",
+    "continuous": "continuous-receipt.json",
+    "array_limit": "array-limit.json",
+    "resolution_test": "survey-resolution.json",
+    "margin": "margin-receipt.json",
+    "sites": "sites-receipt.json",
+    "authority": "authority-receipt.json",
+    "perfect_pair": "perfect-pair.json",
+    "single_pair": "single-pair.json",
+    "co_design": "co-design.json",
+    "joint": "joint-receipt.json",
+    "adjustment": "adjustment.json",
+    "trace": "sampling-trace.json",
+    "between": "between-receipt.json",
+    "input_dates": "input-dates.json",
+    "retrieval": "retrieval.json",
     "range": "receipt.json",
     "launch": "launch-receipt.json",
     "schedules": "decision.json",

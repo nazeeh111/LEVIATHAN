@@ -18,6 +18,16 @@ A 2026 [Ocean Science study](https://os.copernicus.org/articles/22/367/2026/) co
 
 The [phase-twin construction](phase-twins.md) gives an explicit non-uniqueness example with matched directional amplitudes. It shows what a specified elevation geometry cannot guarantee. It does not imply that adding radar, velocities or transverse displacement is useless. The [third-order experiment](catalogue.md) uses a truncated free-surface calculation related to [high-order spectral methods](https://doi.org/10.1017/S002211208700288X). Independent solvers, a wavemaker transfer function, currents, breaking and observation operators would all change the challenge.
 
+## How a recording can imitate an extreme
+
+[Christou and Ewans](https://journals.ametsoc.org/abstract/journals/phoc/44/9/jpo-d-13-0199.1.xml) examine recording faults such as spikes and lock-ins before characterizing field extremes. The [southern North Sea study](https://nhess.copernicus.org/articles/20/2665/2020/#section2) applies quality checks to both elevation and acceleration. The [WAFO source description](https://github.com/wafo-project/pywafo/blob/a7f8e50ea2cc188461249818efd58afa47c68d86/src/wafo/data/info.py) already warns about repeated levels and calibration at Gullfaks C. Our specific [timing and ranking test](record-check.md) checks where runs of the exact maximum end and whether the conclusion survives a change in eligibility. We make no claim of priority or a confirmed cause.
+
+For the 2026 crest–trough proposal, the authors report a dip matching their specification for 61 of 81 events in an event-centered comparison. Their [reported analysis](https://os.copernicus.org/articles/22/367/2026/) leaves the false-positive count open. A prospective replay would need all non-event opportunities and a fixed time to issue the prediction. In particular, searching both sides of an event cannot establish when a rebound was observable.
+
+## Which measurement to acquire
+
+The [expected improvement criterion](https://doi.org/10.1023/A:1008306431147) ranks a proposed evaluation by its expected positive advantage. The [retrieval rule](record-check.md) uses a related idea to choose an actual observation among unobserved archive rows. It also weights the candidate wave and anticipates a later measurement of the opposite extremum. The starting covariance, grouping of inferred complete waves and scoring rule are testable modeling choices. An apparent advantage over interpolation on a laser recording reversed when five unusually timed blocks were withheld. That result motivates obtaining synchronized device logs before using an extreme as evidence for a new mechanism.
+
 ## Equations and interventions
 
 [Weak formulations for equation discovery](https://arxiv.org/abs/2007.02848) offer a way to fit structured differential laws while reducing some derivative sensitivity. The [mechanism experiments](mechanisms.md) instead emphasize forcing two plausible laws to disagree in a controlled measurement. The [response reconstruction](response.md) derives intervals under specified fault assumptions. Unknown initial phase supplies an adversarial test of those assumptions. The recovered laws are laws of controlled examples. They have not been inferred from the ocean records.

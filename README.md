@@ -8,23 +8,51 @@
 
 *Both seas produce exactly the same elevation at every point on a straight line, at every time. The circles mark the same target 72 m off that line. Shading marks the largest complete wave in each 36-second trace. The surfaces use tenfold vertical exaggeration.*
 
+## Which measurement should you ask for next?
+
+On 1,024 prepared seas, a decision can require **all six** startup gauges if you commit to a fixed list. Let each answer guide the next request, and **five are necessary and sufficient** in the same menu. The result includes a strategy covering every allowed report and an adversary that can defeat any four requests. All six gauges are still installed.
+
+Try **Decide → Survey · Two pairs · exclude cubic failures → Reveal hardest reply**. Follow the readings from 1,024 possibilities to a single action, or challenge the strategy with your own answers. The [same solver](docs/adaptive.md) accepts a new table of physical states, sensor errors, deadlines and losses.
+
+![Three measurement sequences for the same six-gauge menu. The longest requires five readings.](docs/figures/questions.png)
+
+*The pilot reading at P1 determines which sensor the instrument asks for next. One path ends after three readings while 28 states remain possible. They agree on leaving the launch unchanged.*
+
+## Can one reading decide the case?
+
+In a prepared wave field, sampling at 8, 16 and 32 Hz gives the same maximum, **7.999935 m**. Each grid misses a wave that exceeds 8 m. Given 289 readings, LEVIATHAN requests one more at 6.76171875 s. Together with the earlier samples and an acceleration bound it proves an exceedance. An explicit smooth alternative shows why the extra measurement was needed. [Try it on a different trace](docs/between-samples.md).
+
 ## A decision can be easier than a forecast
 
 In a repeatable wave model, two seas can give the same pilot reading within a millimetre. One produces a wave above 9.81 m. The other stays below 6.27 m throughout the protected square. Despite that ambiguity, **one bit** chooses between two launch programs that work throughout the 1,024-sea model, with up to 55 cm of measurement error. No fixed program under the same timing cap works in every sea.
 
 Adding a wider constraint changes the answer. The original command can reduce a wave near the target and cause a new 8 m exceedance elsewhere in a simulation. For six specific adverse choices, **two relocated sensors suffice, while retaining the original sensor requires three in total**. The lower bound covers every position between the grid points. The exclusions apply only to the tested cases.
 
+Go further and require **no new 8 m wave at 628 surrounding sites** throughout the comparison. With the original two programs and an unchanged option, a single timing revision needs at least 413 ms in the stated linear model at ±55 cm error. Two revisions bring the largest one down to 162 ms. Six probes suffice. The lower bounds allow arbitrarily many point elevations, even chosen adaptively. [See the proof and its limits](docs/combined-design.md). [Changing the propagation law exposes failures](docs/transfer-control.md).
+
+In a third-order simulation, one of the two-pair programs created new 8 m exceedances elsewhere in two cases. Instead of retesting only those two cases, the instrument found [all thirteen seas that could share a report with either one](docs/ambiguity.md). One replacement action passed both sampled requirements in all thirteen on two numerical grids. Most nonlinear possibilities remain outside that test.
+
 [Check the sensor-count proof](docs/secondary-risk.md) · [Reconstruct the sign rule](docs/startup.md) · [Inspect the nonlinear failures](docs/policy-stress.md) · [Try a different system](docs/planner.md)
 
 ## Try it in two minutes
 
-Save [LEVIATHAN.html](LEVIATHAN.html) and open it in a modern browser. On GitHub use **Download raw file** if you see source text. The instrument runs offline. It needs no account, API key or Python installation.
+Download the [release ZIP](https://github.com/nazeeh111/LEVIATHAN/archive/refs/tags/v0.2.0.zip) and open **LEVIATHAN.html** in a modern browser, or save the [single file](LEVIATHAN.html). On GitHub use **Download raw file** if you see source text. The instrument runs offline. It needs no account, API key or Python installation.
 
 1. In **Rogue wave laboratory**, play the two seas. Switch between Focus and Reflection, then move the probe away from the line. The displayed surface comes from the same 96 travelling waves as the numerical traces.
 2. In **Decide**, compare the two hidden seas and **Move the sensor**. Change the measurement from its sign to the full reading. Back in the designer, choose **Two commands · changed pilot**, then **Find a workable change**. See how precise the instruments would need to be. Under **Control**, compare the same 625 points before and after a launch.
-3. In **Buoy replay**, inspect the Tweed crest. Change the lead from 5.08 s to 1.17 s. In **Forecast trials**, compare what a method detects with how many false alerts it issues.
+3. In **Experiments → Between samples**, take the requested reading. Switch to **Smooth alternative** and try again. In **Sensor and control design**, inspect world 296 to see why the original program failed.
+4. Open **Check the recording** and choose **Set high aside**. Then try **Pick a reading** with a local file.
+5. In **Buoy replay**, inspect the Tweed crest. Change the lead from 5.08 s to 1.17 s. In **Forecast trials**, compare what a method detects with how many false alerts it issues.
 
 **Research use only.** The instrument cannot issue maritime warnings. The interventions are programmed launches in repeatable mathematical models. No ocean intervention or reliable early-warning service has been demonstrated.
+
+## A result that changed under scrutiny
+
+A rule trained on one Brisbane day chose four extra readings from each short wave record. On a North Sea laser record it appeared to beat a natural cubic spline. **One block could reverse the result.** All five complete waves reaching 13.6 m touched the same recorded maximum. Every observed run at that maximum ended one sample before a 20-minute boundary. The cause is unknown.
+
+![The six runs at the maximum in a Gullfaks laser record and the reversal of the ranking when affected blocks are set aside.](docs/figures/clock.png)
+
+[Reproduce the recording check](docs/record-check.md) or bring a regular CSV with columns `time_s,elevation_m`. The lab checks for repeated extrema, compares the methods on paired blocks, and computes how many blocks can overturn a result. The comparison measures recovery from a recording and provides no advance warning.
 
 ## Bring a problem from your own lab
 
@@ -66,21 +94,28 @@ For the full instrument, create an isolated environment and install the source.
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-leviathan verify --proofs
+leviathan verify
+leviathan example clock.csv --scenario clock
+leviathan diagnose clock.csv --threshold 8 --compare
+leviathan example packet.csv --scenario archive
+leviathan retrieve packet.csv --budget 4 --score
+leviathan example challenge.csv --scenario veto2
+leviathan adaptive challenge.csv --limit 8 --error .55 --by 0 --worst --out policy.json
+python3 -B verification/adaptive.py challenge.csv policy.json
 leviathan example table.csv --scenario drift
 leviathan decide table.csv --limit 1 --error 0.25 --missing 1 --alternatives
 leviathan example pulse.npz
 leviathan learn pulse.npz
 ~~~
 
-The table tests a sensor outage in the oscillator. The pulse example uses measured quantities from a simulation. The learner fits an interpretable equation and proposes a second pair of powers to discriminate between tied hypotheses. You can [submit your own intensity arrays](docs/mechanisms.md#supply-another-experiment), [recover response intervals](docs/response.md#reproduce-and-supply-data) or [evaluate a local wave history](docs/reproduce.md#one-history). Use a new filename for each export.
+The first two files exercise the clock check and measurement selection on synthetic signals. The table tests a sensor outage in the oscillator. The pulse example uses measured quantities from a simulation. The learner fits an interpretable equation and proposes a second pair of powers to discriminate between tied hypotheses. You can [submit your own intensity arrays](docs/mechanisms.md#supply-another-experiment), [recover response intervals](docs/response.md#reproduce-and-supply-data) or [evaluate a local wave history](docs/reproduce.md#one-history). Use a new filename for each export.
 
 ## Reproduce or challenge a result
 
 - [Research guide](docs/index.md) maps each result to its plan, implementation and limitations.
 - [Reproduction](docs/reproduce.md) separates quick proof checks, numerical evolution, field refits and independent rescoring. Full simulations are compute-intensive.
-- [Observation register](docs/data.md) identifies all 55 pinned inputs and their terms. Original files are acquired separately. The Yura record is restricted to non-commercial use.
+- [Observation register](docs/data.md) identifies all 59 pinned inputs and their terms. Original files are acquired separately. Yura and Gullfaks C are restricted to non-commercial use.
 - [Review log](docs/review.md) records findings that changed the conclusions. The [frontier notes](docs/frontier.md) compare the scope with related work.
 - [Contribute](CONTRIBUTING.md) with a counterexample, a stricter comparator or a reproducible study. [Citation metadata](CITATION.cff) covers the software.
 
-LEVIATHAN 0.1.0 is an experimental research release. Original software and documentation are available under the [MIT license](LICENSE). See the [source notices](docs/data.md) for observations and bundled materials.
+LEVIATHAN 0.2.0 is an experimental research release. Original software and documentation are available under the [MIT license](LICENSE). See the [source notices](docs/data.md) for observations and bundled materials.

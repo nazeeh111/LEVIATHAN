@@ -4,6 +4,7 @@
 pages.design = (() => {
   const cases = {
     sign: ['One bit at launch', '8', '0.55', 0],
+    ...Repair.cases,
     fixed: ['Wider risk · original probe', '8', '0.55', 0],
     relocate: ['Wider risk · move the probes', '8', '0.55', 0],
     retain: ['Wider risk · keep the original', '8', '0.55', 0],
@@ -46,6 +47,7 @@ pages.design = (() => {
   function textFor(k) {
     const c = Study.checks
     if (k === 'custom') return personal || sample
+    if (Repair.supports(k)) return Repair.csv(k, c)
     if (Object.hasOwn(panels, k)) return footprint(k, c)
     if (k === 'sign') return Planner.startup(c.menus, c.sign)
     if (k === 'refined') return c.refinement.table
@@ -58,6 +60,7 @@ pages.design = (() => {
     )
   }
   function description(k) {
+    if (Repair.supports(k)) return Repair.description(k)
     if (Object.hasOwn(panels, k))
       return 'Require the linear range below 8 m across the 1,024 seas. For five cases, also block any command that created a new 8 m wave in the wider simulation. A prohibited command scores at least 8. Unchanged means no adjustment.'
     if (k === 'custom')
@@ -330,6 +333,7 @@ pages.design = (() => {
     )
   }
   function evidence(k) {
+    if (Repair.supports(k)) return Repair.detail(k, Study.checks)
     if (Object.hasOwn(panels, k)) {
       const q = Study.checks.redeploy
       return (
@@ -481,6 +485,28 @@ pages.design = (() => {
         button('downloadPlan', 'Save check') +
         '</div></div>',
     )
+    function fullReportTest() {
+      const base = k === 'veto2' ? '4' : k === 'veto1' ? '5' : t.rows[0].name
+      const example = k === 'veto2' ? '846' : ''
+      const choose = (id, title, initial) =>
+        '<label class="sample-input">' +
+        title +
+        '<input type="text" id="' +
+        id +
+        '" maxlength="48" value="' +
+        initial +
+        '"></label>'
+      return box(
+        header('Test every possible report', unit('One fixed action')) +
+          '<p>Enter one or two world names. Use every sensor ready by the deadline. Include every other world that could give the same readings under the current errors and outages.</p>' +
+          '<div class="sampling-options">' +
+          choose('triggerFirst', 'First world', base) +
+          choose('triggerSecond', 'Second world · optional', example) +
+          button('testTriggers', 'Find all matches') +
+          '</div>' +
+          '<div id="triggerSummary" aria-live="polite"></div>',
+      )
+    }
     const tester = box(
       header('Test a reading', unit('Blank means unavailable')) +
         '<div class="design-fields" id="measurements"></div><div id="readControls" class="filters"></div>' +
@@ -509,7 +535,9 @@ pages.design = (() => {
         '<section class="box design-side" id="planStatus" aria-live="polite"></section>',
       ) +
       '<div id="designOutput">' +
+      '<section class="box" id="queryPanel"></section>' +
       split(tester, '<div class="stack">' + challenge + box(evidence(k)) + '</div>') +
+      fullReportTest() +
       pair(
         box(
           header('Measurement menu') +
@@ -539,7 +567,7 @@ pages.design = (() => {
         render(true)
       })
     }
-    if (Object.hasOwn(panels, k)) $('lossLimit').readOnly = true
+    if (Object.hasOwn(panels, k) || Repair.supports(k)) $('lossLimit').readOnly = true
     $('editInput').onclick = edit
     $('scenario').onchange = (e) => {
       s.example = e.target.value
@@ -674,6 +702,7 @@ pages.design = (() => {
       if (k === 'custom') localOptions = current.options
       put('designError', '')
       $('planStatus').innerHTML = planCard(t, current)
+      queryPanel(t, current, k)
       if ($('findChange'))
         $('findChange').onclick = () => {
           try {
@@ -710,6 +739,56 @@ pages.design = (() => {
             put('changes', err.message)
           }
         }
+      function checkTriggers() {
+        const first = $('triggerFirst').value.trim(),
+          second = $('triggerSecond').value.trim()
+        const container = $('triggerSummary')
+        try {
+          const opts = current.options
+          const d = Planner.cover(
+            t,
+            second ? [first, second] : [first],
+            opts.limit,
+            opts.error,
+            opts.by,
+            opts.missing,
+          )
+          const decision = d.actions.length
+            ? d.actions.join(' · ')
+            : d.status === 'unresolved'
+              ? 'Tighter bounds needed'
+              : 'No fixed action'
+          const entries = Object.entries(d.neighborhoods)
+          container.innerHTML =
+            '<div class="line-top">' +
+            line('Worlds to check', count(d.worlds.length)) +
+            line('Works for every covered report', decision) +
+            '</div>' +
+            table(
+              ['Trigger', 'Compatible worlds', 'Count'],
+              entries.map(([key, v]) => [
+                key,
+                v.slice(0, 14).join(', ') + (v.length > 14 ? ' …' : ''),
+                count(v.length),
+              ]),
+            ) +
+            '<p>Each match can share some report with a trigger. Different matches may need different reports. If no single action works for the entire set, a rule that adapts to the readings might still work.</p>' +
+            button('saveTriggers', 'Save coverage check')
+          $('saveTriggers').onclick = () =>
+            saveText('leviathan-coverage.json', JSON.stringify(d, null, 2) + '\n')
+        } catch (e) {
+          container.textContent = e.message
+        }
+      }
+      $('testTriggers').onclick = checkTriggers
+      for (const id of ['triggerFirst', 'triggerSecond']) {
+        $(id).oninput = () =>
+          put('triggerSummary', 'Choose Find all matches to update the result.')
+        $(id).onkeydown = (e) => {
+          if (e.key === 'Enter') checkTriggers()
+        }
+      }
+      checkTriggers()
       const c = current.conservative
       const witness = c.possible
         ? null
@@ -748,8 +827,12 @@ pages.design = (() => {
               axis,
             )
           : '')
-      if (Object.hasOwn(panels, k)) {
-        const choices = [0, 1, 152, 176, 271, 399, 778].map((i) => [i, '#' + i])
+      if (Object.hasOwn(panels, k) || Repair.supports(k)) {
+        const choices = (
+          Repair.supports(k)
+            ? [0, 1, 4, 5, 8, 16, 128, 260, 296, 384, 515, 590, 846]
+            : [0, 1, 152, 176, 271, 399, 778]
+        ).map((i) => [i, '#' + i])
         $('readControls').insertAdjacentHTML(
           'beforeend',
           select('riskWorld', 'Load world', choices, 0),

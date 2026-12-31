@@ -93,6 +93,9 @@ const sections = {
     ['ireland', 'Irish deadlines'],
   ],
   control: [
+    ['samples', 'Between samples'],
+    ['records', 'Check the recording'],
+    ['repair', 'Sensor and control design'],
     ['survey', 'Wider survey'],
     ['limits', 'Timing limits'],
     ['decision', 'One-bit decision'],
@@ -106,6 +109,7 @@ const sections = {
   design: [
     ['scan', 'Find a pilot sensor'],
     ['relocate', 'Wider risk'],
+    ['dual', 'Two-pair correction'],
     ['drift', 'Unknown forcing'],
     ['mixed', 'Pilot mismatch'],
     ['custom', 'Import a table'],

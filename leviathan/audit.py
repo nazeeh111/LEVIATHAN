@@ -14,6 +14,7 @@ from .evidence import ARTIFACTS, CHECKS, RECEIPTS
 from .publication import check_public
 from .records import digest, read, serialize
 from .workflow import DEPS, GROUPS, JOBS, OUTPUTS, ROOT, fingerprint, specification
+from .workflow import stages as expand_stages
 
 
 def require(condition, message):
@@ -74,6 +75,28 @@ def proofs(out=None, raw=None, stages=(), extensions=()):
         continuum=["continuum.py"],
     )
     jobs["mask_check"] = ["masks.py"]
+    jobs["repair"] = ["repair.py"]
+    jobs["continuous"] = ["continuous_waves.py"]
+    jobs["array_limit"] = ["array_limit.py"]
+    jobs["margin"] = ["refined_menu.py"]
+    jobs["sites"] = ["sites.py"]
+    jobs["authority"] = ["authority.py"]
+    jobs["perfect_pair"] = ["perfect_pair.py"]
+    jobs["position"] = ["position.py"]
+    jobs["co_design"] = ["co_design.py"]
+    jobs["single_pair"] = ["single_pair.py"]
+    jobs["joint"] = ["joint.py"]
+    jobs["trace"] = ["sampling_trace.py"]
+    jobs["between"] = ["between.py"]
+    jobs["control_check"] = ["transfer.py"]
+    jobs["ambiguity_check"] = ["ambiguity.py"]
+    jobs["common"] = ["common_packing.py"]
+    jobs["strategy_check"] = ["strategies.py"]
+    jobs["strategy_floor"] = ["strategy_floor.py"]
+    if raw is not None and (out is None or {"arrays", "orbital"} <= set(stages)):
+        jobs["input_dates"] = ["input_dates.py", str(raw.resolve())]
+    if raw is not None and (out is None or set(expand_stages(["all"])).issubset(stages)):
+        jobs["clock_raw"] = ["clock_pattern.py", str(raw.resolve())]
     if out is not None and {"absolute", "onsets"}.issubset(stages):
         jobs["alerts"] = ["alerts.py", str((out / "field").resolve())]
     if raw is not None:

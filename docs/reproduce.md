@@ -117,9 +117,42 @@ leviathan verify orbital swift latency --out runs/displacement --raw work/raw --
 
 The study files include local archives of predictions and numerical fields. Keep these local. A result stage is reusable only when the source, data and output fingerprints match. Interrupted deterministic stages may recompute files identified by their pending receipt. Incomplete or inconsistent records should be preserved for inspection and retried in a fresh location.
 
+## New measurements, control and archive checks
+
+The worked examples in the [between-sample calculation](between-samples.md), [recording check](record-check.md), [decision designer](planner.md) and [control comparison](combined-design.md) work from the released evidence. Use fresh output paths. The following exercise uses no external observations.
+
+~~~sh
+leviathan example hidden.csv --scenario hidden-wave
+leviathan inspect hidden.csv --threshold 8 --curvature 4.2 --stride 64 --budget 1 --out certificate.json
+leviathan inspect hidden.csv --check certificate.json
+leviathan example clock.csv --scenario clock
+leviathan diagnose clock.csv --threshold 8 --compare
+leviathan example packet.csv --scenario archive
+leviathan retrieve packet.csv --budget 4 --score
+leviathan example dual.csv --scenario dual
+leviathan decide dual.csv --limit 8 --error 0.55 --by 0 --out dual.json
+python3 -B verification/panel.py dual.csv dual.json
+~~~
+
+The command `leviathan verify --proofs` also replays the controlled calculations. To recreate the observational supplements, use the [five-file trial](sampling-trial.md#reproduce) and the [additional replays](record-check.md#reproduce-the-checks). The [nonlinear transfer](transfer-control.md) has its own restartable computation. These studies supplement the main pipeline. The full verification below rechecks the input hashes and runs separate readers. It does not retrain the archive rule or repeat every nonlinear simulation.
+
+### Verify the next request and its cost
+
+The [adaptive proof](adaptive.md) works on arbitrary supported decision tables, including costs, intervals and missing replies. Use the following to reproduce the hardest sequence and [choose additional simulation cases](ambiguity.md).
+
+~~~sh
+leviathan example challenge.csv --scenario veto2
+leviathan adaptive challenge.csv --limit 8 --error 0.55 --by 0 --worst --out policy.json
+python3 -B verification/adaptive.py challenge.csv policy.json
+leviathan neighborhood challenge.csv --case 4 --case 846 --limit 8 --error 0.55 --by 0 --out coverage.json
+python3 -B verification/neighborhood.py challenge.csv coverage.json
+python3 -B verification/strategies.py
+python3 -B verification/common_packing.py
+~~~
+
 ## Full reconstruction
 
-This includes 55 external files totaling 223,373,303 bytes before unpacking. **The Yura observation is for non-commercial use only.** If its terms do not fit your use, select other named studies and omit `arrays`. Allow several gigabytes of free disk space and a substantial compute budget for the complete simulation grid. Run time depends greatly on the FFT backend and hardware. Over a thousand free-surface integrations are required before the intervention studies.
+This includes 59 external files totaling 236,051,962 bytes before unpacking. **The Yura and Gullfaks C records are for non-commercial use only.** If their terms do not fit your use, fetch only specific unrestricted groups. Avoid `all`, `core`, `field`, `arrays` and `laser` when acquiring inputs. Allow several gigabytes of free disk space and a substantial compute budget for the complete simulation grid. Run time depends greatly on the FFT backend and hardware. Over a thousand free-surface integrations are required before the intervention studies.
 
 ~~~sh
 leviathan fetch all --raw work/raw

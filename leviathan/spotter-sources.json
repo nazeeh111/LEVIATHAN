@@ -1,0 +1,18 @@
+{
+  "spotter-2021-flt.csv": {
+    "bytes": 10000067,
+    "git_blob": "5f9fe3e2991e2b8d2771a11aa2d9d8f0975c1aa5",
+    "sha256": "78dd917a1d23ec8f87fcbab2aaba9053686088a2aa7ade0ff7bd4f53c1804e25",
+    "source": "spotter",
+    "station": "flt-2021",
+    "url": "https://raw.githubusercontent.com/sofarocean/spotter-sd-parser/aac3c476a2e2a99360a385fe6d257baefab160bc/example_data/2021-01-15/0235_FLT.CSV"
+  },
+  "spotter-2024-flt.csv": {
+    "bytes": 1077300,
+    "git_blob": "52cc833d22f6a86100cd555a3353a6d719596d69",
+    "sha256": "06c058b8b34068a78551f629d5e9b6bf104a5513ea1c58fa84ed2cb8df38d794",
+    "source": "spotter",
+    "station": "flt-2024",
+    "url": "https://raw.githubusercontent.com/sofarocean/spotter-sd-parser/aac3c476a2e2a99360a385fe6d257baefab160bc/example_data/2024-09-23/0002_FLT.csv"
+  }
+}
