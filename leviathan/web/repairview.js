@@ -122,7 +122,7 @@ const Repair = (() => {
       between:
         'World 296 blocks the menu even with exact measurements. The peak fell between the sampled times.',
       adjusted:
-        'A 68 ms correction restores a choice in every world. Six startup probes are sufficient at 55 cm error. At least four are necessary.',
+        'A 68 ms correction restores a choice in every world. Six startup probes are sufficient at 55 cm error. At least five are necessary.',
       ceiling:
         'This near-optimal layout works below 0.6459395 m using the rounded table. Even an unlimited number of startup probes fails at 0.645940045 m. No finite real sensor precision is implied by the printed digits.',
       perfect:

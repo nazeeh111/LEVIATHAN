@@ -20,7 +20,8 @@ const intro = (title, summary, actions = '') =>
   '</p></div>' +
   actions +
   '</div>'
-const header = (title, aside = '') => '<div class="row"><h2>' + title + '</h2>' + aside + '</div>'
+const header = (title, aside = '') =>
+  '<div class="row"><h2>' + title + '</h2>' + aside + '</div>'
 const box = (body, extra = '') => '<section class="box ' + extra + '">' + body + '</section>'
 const pair = (a, b) => '<div class="pair">' + a + b + '</div>'
 const split = (a, b) => '<div class="split">' + a + b + '</div>'
@@ -98,7 +99,9 @@ const table = (headers, rows) =>
     .map(
       (r) =>
         '<tr>' +
-        r.map((d, i) => (i ? '<td>' + d + '</td>' : '<th scope="row">' + d + '</th>')).join('') +
+        r
+          .map((d, i) => (i ? '<td>' + d + '</td>' : '<th scope="row">' + d + '</th>'))
+          .join('') +
         '</tr>',
     )
     .join('') +
@@ -164,6 +167,7 @@ const state = {
   },
   sensors: {
     section: 'clocks',
+    gauge: { removed: -1, x: -317.77, y: 58.995, error: 0.55, triple: 0 },
     t: 0,
     speed: 1,
     crossGrid: 2,
@@ -188,6 +192,8 @@ const state = {
   },
   control: {
     section: 'tank',
+    patch: { view: 'refined', key: 'A2', index: 312, setup: 'balanced', mm: 80 },
+    replay: { site: 1, law: 'cubic', time: -7.375, path: 'demonstration', progress: 0 },
     capMs: 260,
     world: 0,
     readError: 0,
@@ -374,13 +380,14 @@ function render(stay = false) {
       'decision',
       'survey',
       'repair',
+      'failure',
       'samples',
       'records',
     ].includes(section)
       ? section
       : 'tank'
   if (!stay && page === 'sensors')
-    state.sensors.section = ['limits', 'stress', 'design', 'cross'].includes(section)
+    state.sensors.section = ['limits', 'stress', 'design', 'cross', 'place'].includes(section)
       ? section
       : 'clocks'
   if (!stay && page === 'forecasts')

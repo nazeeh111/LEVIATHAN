@@ -3,6 +3,18 @@ function guide() {
   if (playback) playback.pause()
   const docs = [
     [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/repair-test.md',
+      'The failed command and its follow-up test',
+    ],
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/augmentation.md',
+      'How to test an extra measurement on your own data',
+    ],
+    [
+      'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/placement.md',
+      'Five fixed gauges and the best extra reading',
+    ],
+    [
       'https://github.com/nazeeh111/LEVIATHAN/blob/main/docs/adaptive.md',
       'Why five sequential readings can be enough',
     ],

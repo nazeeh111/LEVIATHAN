@@ -72,6 +72,10 @@ def retrieval(checks):
 
 
 def verify_survey(checks):
+    from .placement_audit import audit_placement
+
+    audit_placement(checks)
+
     def match(name, key, target):
         require(
             checks[name][key] == digest(CHECKS / RECEIPTS[target]),

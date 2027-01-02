@@ -16,6 +16,7 @@ const sensorNav = (s) =>
     'sensorMode',
     [
       ['clocks', 'Clocks'],
+      ['place', 'Place gauges'],
       ['cross', 'Crossed lines'],
       ['design', 'Array design'],
       ['limits', 'Limits'],
@@ -387,6 +388,7 @@ function clockScreen(s) {
 }
 pages.sensors = (s) => {
   if (s.section === 'clocks') clockScreen(s)
+  else if (s.section === 'place') placementScreen(s)
   else if (s.section === 'design') designScreen(s)
   else if (s.section === 'cross') crossingScreen(s)
   else if (s.section === 'limits') limitScreen(s)

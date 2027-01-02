@@ -320,6 +320,7 @@ pages.ocean = (s) => {
       ) +
         plotBox('probePlot', 'trace') +
         '<div class="hint"><span>Drag the plot to move through time.</span>' +
+        link('control/failure', 'Replay a failure') +
         link('control/samples', 'Find a missed wave') +
         link('field', 'Replay a real buoy') +
         '</div>',

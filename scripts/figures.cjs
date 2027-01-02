@@ -517,11 +517,197 @@ async function clockFigure() {
     .toFile(join(out, 'clock.png'))
 }
 
+// A shared report is impossible when every residual triple's spread exceeds
+// twice the allowed error. Pixel colours portray samples. The certified
+// off-grid value comes from outward-rounded pilot intervals.
+async function sixthGauge() {
+  const p = require(join(web, 'placement.js'))
+  const c = study.checks,
+    groups = p.groups(c)
+  const proof = c.placement.extra
+  const position = proof.site_mm.map((n) => n / 1000)
+  const grid = p.field(sea, groups),
+    zoom = p.field(sea, groups, position)
+  const error = 1.46
+  const scan = c.site_choices.trials.find((r) => r.error_m === error)
+  const guess = scan.choices.separation
+  const best = grid.radii[grid.best],
+    floor = proof.minimum_um / 2e6
+  const direct = Math.min(...p.spreads(sea, groups, ...position)) / 2
+  const col = grid.best % grid.width,
+    row = Math.floor(grid.best / grid.width)
+  const [gx, gy] = guess.site_m
+  const wide = p.color(grid, error),
+    detail = p.color(zoom, error)
+  if (
+    groups.length !== 7 ||
+    c.site_choices.points !== 73728 ||
+    c.site_choices.points !== grid.radii.length ||
+    grid.step !== 3 ||
+    zoom.step !== 1 / 16 ||
+    grid.width !== 384 ||
+    grid.height !== 192 ||
+    scan.accepted !== 0 ||
+    wide.clear ||
+    !detail.clear ||
+    gx !== grid.left + (col + 0.5) * grid.step ||
+    gy !== grid.north - (row + 0.5) * grid.step ||
+    Math.abs(best - guess.scores.separation) > 5e-9 ||
+    best >= error ||
+    floor <= error ||
+    direct < floor ||
+    direct > proof.maximum_um / 2e6
+  )
+    throw Error('Check the sixth gauge comparison')
+  const w = 1408,
+    h = 824,
+    left = 48,
+    right = 720,
+    width = 640,
+    height = 320,
+    top = 205
+  const amber = '#ffd28e'
+  const circle = (x, y, r, fill, stroke, weight) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${weight}"/>`
+  const point = (x, y) => [
+    ((x - zoom.left) * width) / (zoom.width * zoom.step) + right,
+    ((zoom.north - y) * height) / (zoom.height * zoom.step) + top,
+  ]
+  const panels = []
+  const level = (v) => Math.floor(12 * Math.sqrt(Math.max(0, error - v)))
+  for (const [a, origin, field] of [
+    [wide, left, grid],
+    [detail, right, zoom],
+  ]) {
+    const pixels = a.pixels
+    // Increase contrast within the failing region, preserving the pass class.
+    // More closely spaced contours make the shallow maximum visible at 48×.
+    for (let j = 0; j < field.radii.length; j++) {
+      const score = field.radii[j]
+      // The live map highlights both sides of a boundary. In print, reserve
+      // teal exclusively for samples that satisfy the strict inequality.
+      if (score > error) {
+        pixels.set([57, 201, 192, 255], j * 4)
+        continue
+      }
+      const boundary =
+        field === zoom &&
+        ((j >= field.width && level(score) !== level(field.radii[j - field.width])) ||
+          (j % field.width && level(score) !== level(field.radii[j - 1])))
+      // Exclude the bright edge overlay on the lower side of the contour.
+      const edge = pixels[4 * j] > 70
+      for (let k = 0; k < 3; k++) {
+        const channel = edge ? [70, 94, 116][k] : pixels[4 * j + k]
+        pixels[4 * j + k] =
+          field === grid ? 1.7 * channel - [9, 13, 21][k] : channel * (boundary ? 1.36 : 1)
+      }
+    }
+    const input = await sharp(Buffer.from(pixels), {
+      raw: { width: field.width, height: field.height, channels: 4 },
+    })
+      .resize(width, height, { kernel: 'nearest' })
+      .png()
+      .toBuffer()
+    panels.push({ input, left: origin, top })
+  }
+  let m = text(left, 49, 'LINEAR PILOT    /    1,024 MODEL SEAS', 19, teal, 700)
+  m += text(w - left, 49, 'Five installed gauges    ·    ±0.55 m each', 20, dim, 400, 'end')
+  m += text(left, 103, 'A sixth gauge works between grid points', 40, ink, 700)
+  m += text(
+    left,
+    143,
+    'Seven triples of seas can still share the same readings. Can one more gauge rule this out at ±1.46 m?',
+    23,
+  )
+  m += text(left, 188, '3 m grid    /    1,152 m × 576 m', 23, ink, 600)
+  m += text(left + width, 188, '0 of 73,728 pass', 22, amber, 600, 'end')
+  m += text(right, 188, 'Same patch at 48×', 23, ink, 600)
+  m += text(w - left, 188, '24 m × 12 m', 21, dim, 400, 'end')
+  // Mark the actual 24 m by 12 m footprint on the whole half-period.
+  const x = left + ((zoom.left - grid.left) * width) / (grid.width * grid.step)
+  const y = top + ((grid.north - zoom.north) * height) / (grid.height * grid.step)
+  const size = (width * zoom.step) / grid.step
+  m += path(`M${x} ${y} h${size} v${size / 2} h-${size} z`, teal, 2.4)
+  m += path(`M${x + size / 2} ${y - 5}v-37l45 -44h82`, ink, 1.8)
+  m += text(x + size / 2 + 46, y - 97, 'Detail', 20, ink, 600)
+  // Plot the original lattice over the 6.25 cm sampling of the detail.
+  for (let a = 0; a < grid.width; a++) {
+    const east = grid.left + (a + 0.5) * grid.step
+    const [sx] = point(east, 0)
+    if (sx < right || sx > right + width) continue
+    for (let b = 0; b < grid.height; b++) {
+      const north = grid.north - (b + 0.5) * grid.step
+      const [, sy] = point(east, north)
+      if (sy < top || sy > top + height) continue
+      m += circle(sx, sy, 4, ink, dark, 1.5)
+    }
+  }
+  const [cx, cy] = point(...position),
+    [px, py] = point(gx, gy)
+  m += circle(cx, cy, 6, dark, ink, 2.5)
+  m += circle(px, py, 10, dark, amber, 3)
+  m += circle(px, py, 3, amber, amber, 0)
+  m += path(`M${cx - 6} ${cy - 5}l-85 -79h-158`, dark, 5)
+  m += path(`M${cx - 6} ${cy - 5}l-85 -79h-158`, teal, 2.5)
+  m += rect(right + 44, top + 31, 184, 41, dark)
+  m += text(right + 136, top + 59, 'Certified site', 21, teal, 600, 'middle')
+  m += path(`M${px + 9} ${py + 7}l74 83h150`, dark, 5)
+  m += path(`M${px + 9} ${py + 7}l74 83h150`, amber, 2.5)
+  m += rect(right + 437, top + 269, 188, 41, dark)
+  m += text(right + 531, top + 297, 'Best grid site', 21, amber, 600, 'middle')
+  m += text(left, 560, 'North is up. Brighter blue allows more error.', 20)
+  m += circle(right + 6, 553, 4, ink, ink, 0)
+  m += text(right + 23, 560, 'Original grid', 20)
+  m += rect(right + 188, 545, 15, 15, '#39c9c0')
+  m += text(right + 215, 560, 'Passes at ±1.46 m in the 6.25 cm scan', 20)
+  m += path('M48 588H1360', line, 2)
+  const mid = 1100,
+    scale = 112
+  m += text(left, 630, 'Gauge location', 21, ink, 600)
+  m += text(265, 630, 'East, north (m)', 21, ink, 600)
+  m += text(570, 630, 'Error limit (m)', 21, ink, 600)
+  m += text(mid, 630, 'Margin relative to 1.46 m', 21, ink, 600, 'middle')
+  m += path(`M${mid} 649V755`, dim, 2)
+  const loc = (xy, digits) => xy.map((v) => v.toFixed(digits).replace('-', '−')).join(', ')
+  for (const [label, y, xy, digits, v, color] of [
+    ['Best grid site', 677, guess.site_m, 1, best, amber],
+    ['Certified site', 731, position, 3, floor, teal],
+  ]) {
+    const margin = (v - error) * 1000
+    const pass = margin > 0
+    const x2 = mid + margin * scale
+    m += text(left, y + 7, label, 22, color, 600)
+    m += text(265, y + 7, loc(xy, digits), 22, ink)
+    m += text(570, y + 7, pass ? '≥ ' + v.toFixed(7) : '≈ ' + v.toFixed(6), 22, ink)
+    m += rect(Math.min(mid, x2), y - 7, Math.abs(x2 - mid), 14, color)
+    m += text(
+      pass ? x2 + 14 : mid + 14,
+      y + 7,
+      (pass ? '≥ ' : '−') + Math.abs(margin).toFixed(pass ? 4 : 3) + ' mm',
+      21,
+      color,
+      600,
+    )
+  }
+  m += text(
+    left,
+    792,
+    'The error must be strictly below the limit. The certified value uses interval bounds at the stated coordinates.',
+    20,
+  )
+  panels.push({ input: svg(w, h, m), left: 0, top: 0 })
+  await sharp({ create: { width: w, height: h, channels: 4, background: dark } })
+    .composite(panels)
+    .png()
+    .toFile(join(out, 'placement.png'))
+}
+
 twins()
   .then(decision)
   .then(placement)
   .then(clockFigure)
   .then(adaptiveFigure)
+  .then(sixthGauge)
   .catch((e) => {
     console.error(e)
     process.exitCode = 1

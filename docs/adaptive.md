@@ -1,6 +1,6 @@
 # Five requests, six installed gauges
 
-On three wave-control tables, every fixed subset of five available gauges fails somewhere. Choosing which reading to request next reduces the worst case from **six to five**. No ordering or branching strategy can guarantee the decision with four requests. The minimum is for this particular menu of six installed sensors. It says nothing about the cost of installing fewer gauges in different places.
+On three wave-control tables, every fixed subset of five available gauges fails somewhere. Choosing which reading to request next reduces the worst case from **six to five**. No ordering or branching strategy can guarantee the decision with four requests. This minimum counts requests from six installed sensors. The [placement experiment](placement.md) asks how many gauges to install if their positions are free.
 
 The action depends on the pilot. The next question can too.
 
@@ -83,6 +83,10 @@ A separate bound covers **any fixed positions on the continuous startup surface*
 
 The [integer reader](../verification/common_packing.py) divides the periodic half-surface into 294,912 cells, using reflection for the other half. For every difference, the common sign groups cancel. The curvature and rounding errors include only the remaining groups. The bilinear interpolation of the four corners lies between their extrema. Adding the bounds for pure curvature along both axes and the corner uncertainty gives a conservative test of whether one position in a cell could possibly separate the pair.
 
-The [weights](../verification/common-weights.json) sum to 3,053,521. In any cell, the combined weight of all possibly separated pairs is at most 1,000,001. Even three such cells cannot cover all requirements. Together with the six-probe construction this puts the optimum for each design **between four and six fixed positions**. Excluding an observed failure cannot make an impossible fixed panel feasible. The argument gives no lower bound on adaptively selecting new physical positions. The exact count with arbitrary placement is open.
+The [weights](../verification/common-weights.json) sum to 3,053,521. In any cell, the combined weight of all possibly separated pairs is at most 1,000,001. Even three such cells cannot cover all requirements. This counting argument alone excludes three fixed positions.
+
+The [stronger placement proof](placement.md#why-four-fixed-gauges-cannot-work) follows 355 incompatible pairs through every possible assignment of four fixed positions. Even allowing only ±0.53 m error, no assignment survives. Together with the six-gauge constructions this leaves **five or six fixed positions** at ±0.55 m for the 68 ms design and each individual linear 628-site menu.
+
+If the operator may choose **either** timing revision after the pilot, [five fixed gauges suffice](placement.md) in the combined 628-site problem, even with the earlier measured exclusions. Four remain impossible. This changes the action menu. The [later failure](repair-test.md) tests the model behind those choices. Whether a strategy can select new physical positions from earlier replies at lower cost remains a separate question.
 
 [Inspect timing costs](combined-design.md) · [Challenge a replacement on compatible states](ambiguity.md) · [Study guide](index.md)

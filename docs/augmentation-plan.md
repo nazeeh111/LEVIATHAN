@@ -1,0 +1,9 @@
+# Retrospective transfer check for the one-sensor tool
+
+We already know [the first AMETS decision study](panel-trial.md). Its later outcomes have been seen. This test uses the same inputs to ask a different question. It is a historical comparison of a frozen rule, without a new claim of out-of-sample discovery.
+
+Keep the latest local reading. Compare one addition at a time. Use the local three-report mean, the latest partner report available at issue and the partner report available five minutes after issue. Keep the same one-hour endpoint, costs, eligible issues, labels and tolerances. Give the installed channel and each proposed addition 0.05 m of absolute error each. Use no lost responses. The mean is calculated from existing reports. It is a derived channel, not a new independent instrument.
+
+For January and February 2022, record the minimal conflicting pairs that survive the installed reading. Compute each candidate's strict precision threshold and eligibility by minute 5 before applying it to March through August. Resolve successful ties by cost, readiness then header order. Keep the count of channels that would work with no error on the new channel. This is a finite empirical table and can fail on later reports.
+
+Compare the installed-only rule with each of the three possible additions, whether or not the design succeeds. If the table cannot guarantee an addition, mark that fact and do not choose one from the later results. Assess each on exactly the same eligible issues as the earlier study. Report unsupported or ambiguous cases, missed highs, unnecessary precautions and persistence on exactly the issued subset. The two sites are not independent replications. Local timing and the complete-history requirement limit the interpretation. Keep the native reports and row-level decision tables out of the distribution.

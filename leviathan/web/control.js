@@ -166,6 +166,7 @@ function device(s) {
   )
 }
 pages.control = (s) => {
+  if (s.section === 'failure') return failureScreen(s.replay)
   if (s.section === 'records') return recordScreen()
   if (s.section === 'samples') return sampleScreen()
   if (s.section === 'repair') return repairScreen(s)
@@ -289,7 +290,8 @@ pages.control = (s) => {
     ) +
     split(field, readout) +
     '<div class="filters survey-nav">' +
-    link('control/repair', 'Find a control that works') +
+    link('control/failure', 'Replay a failed intervention') +
+    link('control/repair', 'Compare control designs') +
     link('control/samples', 'Check for missed waves') +
     '</div>' +
     box(

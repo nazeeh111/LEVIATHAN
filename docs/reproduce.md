@@ -15,6 +15,8 @@ You can inspect the [standalone lab](../LEVIATHAN.html) without installing anyth
 
 The first two checks use only the standard library. The full interval checks take longer and require NumPy. Run the proof readers without Python optimization. Their reported bounds apply to the specified models and arithmetic. Rechecking a file digest is a test of identity, not a new experiment.
 
+To reproduce the five-gauge study, start with the [fixed-position proof and rankings](#verify-fixed-positions-and-site-rankings). The [failure and move](#replay-the-failure-and-the-move) can be checked from the supplied records or replayed by running the solver. For an existing installation, [try one more sensor](#compare-additions-to-an-installed-panel) and [check the later buoy results](#recheck-the-added-channel-on-buoy-records).
+
 ## Install
 
 ~~~sh
@@ -53,6 +55,16 @@ python3 -B verification/panel.py sign.csv design.json
 ~~~
 
 The [decision guide](planner.md) defines the CSV columns, closed error boxes, deadlines, sensor outages, delivery costs, feasible actions and independent test file. Try `tank`, `tank250`, `mixed`, `mixed250`, `resonance`, `bands`, `refined` or `drift` with the example command. The `trials` scenario supplies 1,000 separate reports for the structural cases.
+
+### Compare additions to an installed panel
+
+~~~sh
+leviathan example six.csv --scenario add-sixth
+leviathan augment six.csv --candidate G6 --limit 8 --error .55 --extra-error 1.46 --by 0 --out addition.json
+python3 -B verification/augmentation.py six.csv addition.json
+~~~
+
+The [extra gauge](augmentation.md) should resolve seven conflicting triples. Repeat with `--extra-error 1.461` and a different output file. G6 no longer suffices. To check an unfamiliar system, use your own CSV and repeat `--candidate` for each proposed addition. Unmarked, on-time columns stay installed.
 
 ### Identify a dynamical response
 
@@ -149,6 +161,96 @@ python3 -B verification/neighborhood.py challenge.csv coverage.json
 python3 -B verification/strategies.py
 python3 -B verification/common_packing.py
 ~~~
+
+### Verify fixed positions and site rankings
+
+Use a fresh directory for new files. The following commands use the released linear action tables, earlier cubic exclusions and proposed site coordinates. No downloaded observations are needed. The examples use the shell utility `cmp`, which prints nothing for identical files. On other platforms compare the corresponding JSON files directly.
+
+~~~sh
+mkdir -p runs/checks
+python -B verification/five_gauges.py | cmp - verification/five-gauges.json
+python -B verification/placement.py | cmp - verification/placement.json
+python -m leviathan.site_comparison --out runs/checks/site-comparison.json
+cmp runs/checks/site-comparison.json verification/site-comparison.json
+python -B verification/site_objectives.py | cmp - verification/site-objectives.json
+~~~
+
+The [first two checks](placement.md) reconstruct the layouts and verify the continuous lower bound, the impossibility of moving just one original gauge and the precision needed for a sixth. The [four objectives](site-comparison.md) use 73,728 candidate positions. The independent reader uses the shipped comparison and recomputes the scores separately. Repeat with `leviathan verify --proofs` to check the upstream evidence as well.
+
+### Replay the failure and the move
+
+The [compulsory report](repair-test.md) can be checked before running a single propagation. For a new decision table, [find the indispensable actions](indispensable.md) first. The following readings should leave states 26, 114 and 312 and just one action, A1.
+
+~~~sh
+leviathan example revised.csv --scenario revised-five
+leviathan decide revised.csv --limit 8 --error .55 --by 0 --read G1=-1.477779 --read G2=1.512047 --read G3=-1.371497 --read G4=.743158 --read G5=-2.376606 --out revised.json
+python -B verification/panel.py revised.csv revised.json
+~~~
+
+To repeat the simulations, use fresh, dedicated run folders. These modules read the released studies. They do not need an earlier local simulation cache. The two `--plan` calls write the selected jobs and print the compatible states before any costly integrations. The full runs calculate 54 fields for the first test, ten sets of wave traces and 70 fields for the follow-up. They include matched untreated launches.
+
+~~~sh
+python -m leviathan.forced --out runs/forced --plan
+python -m leviathan.forced --out runs/forced
+cmp runs/forced/forced.json verification/forced.json
+python -B verification/obligations.py --fields runs/forced | cmp - verification/obligations.json
+
+python -m leviathan.outside_wave --out runs/outside-wave
+cmp runs/outside-wave/outside-wave.json verification/outside-wave.json
+python -B verification/outside_check.py --fields runs/forced | cmp - verification/outside-check.json
+
+python -B verification/relocation.py | cmp - verification/relocation.json
+python -B verification/repair_groups.py | cmp - verification/repair-groups.json
+python -m leviathan.after_move --out runs/after-move --plan
+python -m leviathan.after_move --out runs/after-move
+cmp runs/after-move/after-move.json verification/after-move.json
+python -B verification/after_check.py --fields runs/after-move | cmp - verification/after-check.json
+~~~
+
+The first replay should leave one failed decision in 16 on each grid. The second study should return two branches with 17 and 11 compatible states. Four states occur in both branches, so there are 24 distinct states and 28 decisions to check per grid.
+
+The three readers with `--fields` also run without it on the released summaries and traces. With local fields, the first and last rebuild the summaries from all 628 outside heights per field. The trace reader compares the original 8 Hz cubic heights at the three affected sites with the fields in `runs/forced`. Use the separate file comparison above to check the regenerated traces, including the other physics and sampling rates.
+
+A byte mismatch can reflect floating-point differences between environments. Preserve both files and inspect the selected cases, heights, crossings, threshold classifications and any changes in the underlying code. A close numerical result is still different from an exact replay. Do not replace the reference data.
+
+Each simulation module can reuse its own checked records after an interruption. To split the work, run distinct partitions with `--parts N --part I`, using every index from zero to N−1. After all have finished, run the same module once with `--out` pointing to its folder and `--finish` in place of the partition arguments. This last step requires every job.
+
+### Recheck the added channel on buoy records
+
+These commands use only the two [AMETS archives](data.md). The [field comparison](augmentation.md#when-an-extra-reading-hurts) uses January and February 2022 for design and March through August for scoring. It is a retrospective test.
+
+~~~sh
+leviathan fetch amets --raw work/raw
+python -m leviathan.field_addition --raw work/raw --out field-addition.json
+cmp field-addition.json verification/field-addition.json
+python -B verification/field_augmentation.py work/raw | cmp - verification/field-replay.json
+~~~
+
+The reader checks both input files, rebuilds the eligible histories and compares the design and every later score to the released aggregate. At A, check both the 31 missed highs on issued cases and the 57 highs among abstentions.
+
+## Verify the denser survey and the new test lists
+
+These experiments follow the [first compulsory failure and relocation](repair-test.md). The first three numerical modules below run a total of 128 jobs including previously calculated fields. They start from the released plans and reference files. Each output directory is local. Partitioning and finishing work as above. Use a checkout and a fresh shell with the installed package.
+
+~~~sh
+python -m leviathan.patch_trial --out runs/state112
+cmp runs/state112/patch.json verification/patch.json
+python -m leviathan.alternate --out runs/alternate
+cmp runs/alternate/alternate.json verification/alternate.json
+python -m leviathan.retest --out runs/retest
+cmp runs/retest/retest.json verification/retest.json
+python -B verification/followup_check.py --patch-fields runs/state112 --alternate-fields runs/alternate | cmp - verification/followup-check.json
+python -B verification/retest_check.py --fields runs/retest | cmp - verification/retest-check.json
+python -B verification/spatial.py | cmp - verification/spatial.json
+python -B verification/setup_error.py | cmp - verification/setup-error.json
+python -B verification/calibration.py | cmp - verification/calibration.json
+~~~
+
+The first reader remeasures all complete waves from the 12 spatial histories and rechecks 64 fields at the 628 original sites. The next reader checks 52 further fields, including nine previously calculated records. Omit the field arguments to use the distributed summaries only. The third reader compares linear and cubic heights on the dense patch. The setup reader checks the pilot displacement and clock tolerances, including the one-addition exclusion. It uses exact interval arithmetic for the physical bounds and NumPy for the finite table comparisons.
+
+Use the scenarios `patch-five`, `balanced-five`, `precise-five` and `extended-seven` with `leviathan example`. The last three embed the [installation uncertainty](installation.md) in the pilot intervals. Use the reading errors from that table as additional allowances. [Rebuild the list of essential comparisons](indispensable.md) on any one of these examples or your own file.
+
+The final reader locates the one-millimetre calibration boundaries after the 920 exclusion. Compare `loose-54` and `tight-54` at reading radius .54. Check `tight-53` at .53 and `checked-seven` at .55. The [calibration argument](installation.md#the-new-simulation-changes-the-required-calibration) distinguishes a shared report from an interval approximation.
 
 ## Full reconstruction
 

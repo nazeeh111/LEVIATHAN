@@ -12,8 +12,11 @@ from pathlib import Path
 
 from . import __version__, extended
 from .archive import fetch
+from .calibrated import EXAMPLES as CALIBRATED
 from .evidence import WEB, fingerprint, load_bundle, package, single_file
+from .placement import EXAMPLES as GAUGES
 from .records import builtin
+from .remedy import LAYOUTS
 from .safeguard import OPTIONS
 from .scenarios import EXAMPLES
 from .survey_menu import SCENARIOS
@@ -100,7 +103,17 @@ def options():
     p.add_argument("path", type=Path)
     p.add_argument(
         "--scenario",
-        choices=(*EXAMPLES, *OPTIONS, *SCENARIOS, "hidden-wave", "archive", "clock"),
+        choices=(
+            *EXAMPLES,
+            *OPTIONS,
+            *SCENARIOS,
+            *GAUGES,
+            *LAYOUTS,
+            *CALIBRATED,
+            "hidden-wave",
+            "archive",
+            "clock",
+        ),
         help="Write an example as a CSV",
     )
     p = commands.add_parser(
@@ -125,6 +138,25 @@ def options():
         help="Check the smallest change to each measurement constraint if the design fails",
     )
     p.add_argument("--out", type=Path, help="Save the design for independent checking")
+    p = commands.add_parser(
+        "augment", help="Which single extra sensor can repair the installed readings?"
+    )
+    p.add_argument("csv", type=Path)
+    p.add_argument(
+        "--candidate",
+        required=True,
+        action="append",
+        metavar="NAME",
+        help="Proposed extra column. Repeat for alternatives. Other columns are installed.",
+    )
+    p.add_argument("--limit", required=True)
+    p.add_argument("--error", default="0", help="Extra error on installed sensors")
+    p.add_argument("--extra-error", help="Extra sensor error. Defaults to --error")
+    p.add_argument("--by", type=int, default=1000000)
+    p.add_argument(
+        "--missing", type=int, default=0, help="Lost responses, including the candidate"
+    )
+    p.add_argument("--out", type=Path, help="Save the full comparison to a new file")
     p = commands.add_parser(
         "adaptive",
         help="Minimize worst-case query cost when each answer guides the next request",
@@ -328,6 +360,25 @@ def execute(args):
                 **result,
             )
         )
+    elif args.command == "augment":
+        from .augment import analyze
+        from .planner import MAX_SIZE, parse
+
+        with args.csv.open(encoding="utf-8-sig") as stream:
+            table = parse(stream.read(MAX_SIZE + 1))
+        result = analyze(
+            table,
+            args.candidate,
+            args.limit,
+            args.error,
+            args.extra_error,
+            args.by,
+            args.missing,
+        )
+        if args.out:
+            write_new(args.out, json.dumps(result, indent=2, allow_nan=False) + "\n")
+        else:
+            show(result)
     elif args.command == "adaptive":
         from .adaptive import brief, plan
         from .planner import MAX_SIZE, parse
@@ -480,6 +531,18 @@ def execute(args):
                 from .sampling import example as trace_example
 
                 text = trace_example(load_bundle()["checks"]["trace"])
+            elif args.scenario in CALIBRATED:
+                from .calibrated import example as calibrated_example
+
+                text = calibrated_example(args.scenario)
+            elif args.scenario in LAYOUTS:
+                from .remedy import example as moved_example
+
+                text = moved_example(args.scenario)
+            elif args.scenario in GAUGES:
+                from .placement import example as gauges_example
+
+                text = gauges_example(args.scenario)
             elif args.scenario in SCENARIOS:
                 from .survey_menu import example as survey_example
 

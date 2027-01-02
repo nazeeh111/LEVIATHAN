@@ -4,6 +4,7 @@
 pages.design = (() => {
   const cases = {
     sign: ['One bit at launch', '8', '0.55', 0],
+    ...Placement.cases,
     ...Repair.cases,
     fixed: ['Wider risk · original probe', '8', '0.55', 0],
     relocate: ['Wider risk · move the probes', '8', '0.55', 0],
@@ -47,6 +48,7 @@ pages.design = (() => {
   function textFor(k) {
     const c = Study.checks
     if (k === 'custom') return personal || sample
+    if (Placement.supports(k)) return Placement.csv(k, c)
     if (Repair.supports(k)) return Repair.csv(k, c)
     if (Object.hasOwn(panels, k)) return footprint(k, c)
     if (k === 'sign') return Planner.startup(c.menus, c.sign)
@@ -60,6 +62,7 @@ pages.design = (() => {
     )
   }
   function description(k) {
+    if (Placement.supports(k)) return Placement.description(k)
     if (Repair.supports(k)) return Repair.description(k)
     if (Object.hasOwn(panels, k))
       return 'Require the linear range below 8 m across the 1,024 seas. For five cases, also block any command that created a new 8 m wave in the wider simulation. A prohibited command scores at least 8. Unchanged means no adjustment.'
@@ -333,6 +336,7 @@ pages.design = (() => {
     )
   }
   function evidence(k) {
+    if (Placement.supports(k)) return placementDetail(k)
     if (Repair.supports(k)) return Repair.detail(k, Study.checks)
     if (Object.hasOwn(panels, k)) {
       const q = Study.checks.redeploy
@@ -410,6 +414,7 @@ pages.design = (() => {
   }
   function fieldTest() {
     const sites = Study.checks.panel.sites
+    const { rule, matched } = Study.checks.field_addition.sites.amets_a.scores.Mean
     return (
       header(
         'Do decisions transfer to later buoy records?',
@@ -430,7 +435,21 @@ pages.design = (() => {
           ]
         }),
       ) +
-      '<p>At B even all four readings could not guarantee a choice during design. Results show the fallback. Persistence uses the same issued cases. The table approach made more errors at both sites.</p>'
+      '<p>At B even all four readings could not guarantee a choice during design. Results show the fallback. Persistence uses the same issued cases. The table approach made more errors at both sites.</p>' +
+      header('What if a local reading is already available?') +
+      '<p>At A, adding the recent mean to the local reading resolved all five conflicts in the design months. The new rule issued ' +
+      count(rule.issued) +
+      ' decisions on ' +
+      count(rule.scored) +
+      ' later cases. It declined the rest.</p>' +
+      table(
+        ['Same issued cases at A', 'Missed highs', 'Unnecessary precautions'],
+        [
+          ['Local + mean', rule.missed, rule.unnecessary],
+          ['Persistence', matched.missed, matched.unnecessary],
+        ],
+      ) +
+      '<p>No single addition resolved every training conflict at B. Neither trial establishes a warning rule.</p>'
     )
   }
   return function (s) {
@@ -536,6 +555,8 @@ pages.design = (() => {
       ) +
       '<div id="designOutput">' +
       '<section class="box" id="queryPanel"></section>' +
+      '<section class="box" id="augmentPanel"></section>' +
+      '<section class="box" id="criticalPanel"></section>' +
       split(tester, '<div class="stack">' + challenge + box(evidence(k)) + '</div>') +
       fullReportTest() +
       pair(
@@ -567,7 +588,8 @@ pages.design = (() => {
         render(true)
       })
     }
-    if (Object.hasOwn(panels, k) || Repair.supports(k)) $('lossLimit').readOnly = true
+    if (Object.hasOwn(panels, k) || Repair.supports(k) || Placement.supports(k))
+      $('lossLimit').readOnly = true
     $('editInput').onclick = edit
     $('scenario').onchange = (e) => {
       s.example = e.target.value
@@ -703,6 +725,8 @@ pages.design = (() => {
       put('designError', '')
       $('planStatus').innerHTML = planCard(t, current)
       queryPanel(t, current, k)
+      augmentationPanel(t, current, k)
+      criticalPanel(t, current.options, showReadings)
       if ($('findChange'))
         $('findChange').onclick = () => {
           try {
@@ -827,11 +851,13 @@ pages.design = (() => {
               axis,
             )
           : '')
-      if (Object.hasOwn(panels, k) || Repair.supports(k)) {
+      if (Object.hasOwn(panels, k) || Repair.supports(k) || Placement.supports(k)) {
         const choices = (
-          Repair.supports(k)
-            ? [0, 1, 4, 5, 8, 16, 128, 260, 296, 384, 515, 590, 846]
-            : [0, 1, 152, 176, 271, 399, 778]
+          Placement.supports(k)
+            ? [0, 1, 4, 5, 48, 114, 128, 136, 312, 384, 515, 624, 665, 824, 921]
+            : Repair.supports(k)
+              ? [0, 1, 4, 5, 8, 16, 128, 260, 296, 384, 515, 590, 846]
+              : [0, 1, 152, 176, 271, 399, 778]
         ).map((i) => [i, '#' + i])
         $('readControls').insertAdjacentHTML(
           'beforeend',
@@ -846,6 +872,37 @@ pages.design = (() => {
           )
         }
       }
+      if (
+        k === 'revised-five' &&
+        current.options.error === '0.55' &&
+        current.options.missing === 0 &&
+        current.options.by === 0
+      ) {
+        const reports = Study.checks.forced.cases
+        $('readControls').insertAdjacentHTML(
+          'beforeend',
+          select(
+            'forcedExample',
+            'Compulsory report',
+            [
+              ['', 'Choose a report'],
+              ...reports.map((r, i) => [
+                i,
+                r.command === 'untreated' ? 'Unchanged' : r.command,
+              ]),
+            ],
+            '',
+          ),
+        )
+        $('forcedExample').onchange = (e) => {
+          if (e.target.value === '') return
+          const report = reports[Number(e.target.value)]
+          showReadings(
+            Object.fromEntries(report.report_um.map((v, j) => ['G' + (j + 1), Planner.dec(v)])),
+          )
+          e.target.selectedIndex = 0
+        }
+      }
       if ($('viewAxis'))
         $('viewAxis').onchange = (ev) => {
           axis = Number(ev.target.value)
@@ -856,7 +913,9 @@ pages.design = (() => {
         : Object.fromEntries(
             chosen.map((j) => [
               t.sensors[j].name,
-              Planner.dec(Math.floor((t.rows[0].readings[j][0] + t.rows[0].readings[j][1]) / 2)),
+              Planner.dec(
+                Math.floor((t.rows[0].readings[j][0] + t.rows[0].readings[j][1]) / 2),
+              ),
             ]),
           )
       $('readReset').onclick = () => showReadings(values)

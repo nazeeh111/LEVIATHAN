@@ -93,10 +93,24 @@ def proofs(out=None, raw=None, stages=(), extensions=()):
     jobs["common"] = ["common_packing.py"]
     jobs["strategy_check"] = ["strategies.py"]
     jobs["strategy_floor"] = ["strategy_floor.py"]
+    jobs["five"] = ["five_gauges.py"]
+    jobs["placement"] = ["placement.py"]
+    jobs["objectives"] = ["site_objectives.py"]
+    jobs["obligations"] = ["obligations.py"]
+    jobs["relocation"] = ["relocation.py"]
+    jobs["repair_groups"] = ["repair_groups.py"]
+    jobs["outside_check"] = ["outside_check.py"]
+    jobs["after_check"] = ["after_check.py"]
+    jobs["setup"] = ["setup_error.py"]
+    jobs["calibration"] = ["calibration.py"]
+    jobs["spatial"] = ["spatial.py"]
+    jobs["followup"] = ["followup_check.py"]
+    jobs["retest_check"] = ["retest_check.py"]
     if raw is not None and (out is None or {"arrays", "orbital"} <= set(stages)):
         jobs["input_dates"] = ["input_dates.py", str(raw.resolve())]
     if raw is not None and (out is None or set(expand_stages(["all"])).issubset(stages)):
         jobs["clock_raw"] = ["clock_pattern.py", str(raw.resolve())]
+        jobs["field_replay"] = ["field_augmentation.py", str(raw.resolve())]
     if out is not None and {"absolute", "onsets"}.issubset(stages):
         jobs["alerts"] = ["alerts.py", str((out / "field").resolve())]
     if raw is not None:

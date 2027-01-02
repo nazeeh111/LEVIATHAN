@@ -93,6 +93,7 @@ const sections = {
     ['ireland', 'Irish deadlines'],
   ],
   control: [
+    ['failure', 'When control fails'],
     ['samples', 'Between samples'],
     ['records', 'Check the recording'],
     ['repair', 'Sensor and control design'],
@@ -101,6 +102,7 @@ const sections = {
     ['decision', 'One-bit decision'],
   ],
   sensors: [
+    ['place', 'Place gauges'],
     ['cross', 'Crossed lines'],
     ['design', 'Design an array'],
     ['limits', 'Sensor limits'],

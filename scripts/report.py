@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor
@@ -200,9 +201,10 @@ class Book:
                 ("04", "What real observations did to the forecast", "10"),
                 ("05", "The missed crest and the recording clock", "14"),
                 ("06", "What a timing change costs under uncertainty", "18"),
+                ("07", "When a sensor move creates a new conflict", "23"),
             ]
         ):
-            y = 621 + i * 29
+            y = 620 + i * 25
             self.line(L, y - 20, R, y - 20, "#2A3D45")
             self.text(L, y, head, 9, MINT, BOLD)
             self.text(L + 34, y, label, 11, WHITE, BOLD)
@@ -1353,7 +1355,7 @@ class Book:
         self.chapter(
             "Sequential decisions",
             "Five readings from six gauges",
-            "All six installed gauges are needed if their use is fixed in advance. If each answer can guide the next request, five suffice in the worst case. Four cannot guarantee a decision.",
+            "For this inventory and the two-pair menu, a fixed list needs all six gauges. If each answer can guide the next request, five suffice in the worst case. Four cannot guarantee a decision.",
             "Conditional query strategy   /   docs/adaptive.md   /   verification/adaptive.py",
         )
         proof = self.q["strategy_veto2"]
@@ -1487,6 +1489,686 @@ class Book:
                 support = compatible(support, j, v)
         return dict(history=history, actions=action())
 
+    def five_fixed(self):
+        self.chapter(
+            "Continuous sensor placement",
+            "Exactly five fixed gauges",
+            "Place gauges anywhere. Read the linear pilot 75 seconds before focus. On the repeat launch, choose from both families of programs (A1, B1, A2, B2) or make no change.",
+            "Linear pilot and repeated launch   /   docs/placement.md   /   verification/placement.py",
+        )
+        q = self.q
+        lower = q["placement"]["lower"]
+        initial = q["five"]["surveys"]["excluded"]["conservative"]["initial"]
+        revised = q["five"]["surveys"]["excluded"]["conservative"]["revised"]
+        check(
+            lower["excluded"] == 4
+            and lower["error_um"] == 530000
+            and q["five"]["error_um"] == 550000
+            and not revised["blocked"]
+            and len(initial["blocked"]) == 7
+            and all(len(g) == 3 for g in initial["blocked"]),
+            "Unexpected fixed gauge bounds",
+        )
+        self.head(190, "Why four fail, even at ±53 cm")
+        self.paragraph(
+            212,
+            f"Select {lower['pairs']} pairs from the 1,024 prepared seas. Each pair has no common action. Divide half the periodic tank into {lower['cells']:,} cells. Give each gauge every distinction achievable anywhere in its cell. Even this generous test rules out every four-gauge layout in {lower['nodes']:,} search steps.",
+            size=10.6,
+            leading=14.3,
+            until=261,
+        )
+        self.head(288, "Why five work, even at ±55 cm")
+        self.paragraph(
+            310,
+            "The first five-gauge layout works in the linear model. Exclude the earlier cubic failures on page 20 and it still separates every incompatible pair. Yet seven triples can each share a report with no common action. A redesigned panel separates every conflict by more than 1.10 m at some gauge. Its smallest certified margin is just "
+            f"{revised['minimum_um'] - 1100000} micrometres.",
+            size=10.6,
+            leading=14.3,
+            until=373,
+        )
+        self.head(404, "If the first five are already installed")
+        trial, stress = q["site_choices"]["trials"]
+        self.paragraph(
+            426,
+            "No single move repairs the layout. To add a sixth gauge, rank "
+            f"{q['site_choices']['points']:,} centres of 3 m cells at ±55 cm. The new error must be less than half the smallest spread across the seven triples.",
+            size=10.6,
+            leading=14.3,
+            until=467,
+        )
+        rows = []
+        for key, label in [
+            ("variance", "Largest level variance"),
+            ("logdet", "Smallest error volume"),
+            ("trace", "Least total variance"),
+            ("separation", "Widest minimum spread"),
+        ]:
+            choice = trial["choices"][key]
+            x, y = choice["site_m"]
+            rows.append(
+                [
+                    label,
+                    f"{x:g}, {y:g}",
+                    f"{choice['scores']['separation']:.4f}",
+                    choice["remaining"],
+                ]
+            )
+        self.table(
+            480,
+            ["Placement objective", "East, north (m)", "Radius (m)", "Triples left"],
+            rows,
+            [0.365, 0.25, 0.195, 0.19],
+            dy=25,
+            highlight=4,
+        )
+        self.paragraph(
+            623,
+            "The middle two objectives reduce error in a linear estimate of ten signs. Each sign is equally likely to be positive or negative. Both leave four triples unresolved here.",
+            size=10.1,
+            leading=13.6,
+            until=643,
+        )
+        extra = q["placement"]["extra"]
+        check(
+            trial["accepted"] == 9951 and stress["accepted"] == 0 and stress["error_m"] == 1.46,
+            "Grid comparison changed",
+        )
+        self.note(
+            662,
+            "A grid can miss every working position",
+            f"At ±55 cm, {trial['accepted']:,} centres work. At ±1.46 m, none do. Between the centres, "
+            f"({extra['site_mm'][0] / 1000:.3f}, {extra['site_mm'][1] / 1000:.3f}) m works at ±1.46 m. The best possible radius anywhere lies between "
+            f"{extra['minimum_um'] / 2e6:.7f} and {extra['maximum_um'] / 2e6:.6f} m under the stated model.",
+        )
+        self.c.showPage()
+
+    def outside(self):
+        self.chapter(
+            "A forced choice",
+            "The target improves, three sites fail",
+            "One of five reports admits states 26, 114 and 312. Only A1 works for all three in the linear table. Across 16 tests, A1 in state 114 is the sole failure on both cubic grids.",
+            "Sampled free surface   /   docs/repair-test.md   /   verification/outside_check.py",
+        )
+        q = self.q
+        for grid in ("coarse", "fine"):
+            cases = q["obligations"][grid]["cases"]
+            fail = [(r["word"], r["command"], r["new"]) for r in cases if not r["passed"]]
+            check(
+                len(cases) == 16 and fail == [(114, "A1", 3)], "Different compulsory failures"
+            )
+        records = [
+            r
+            for r in q["outside_wave"]["records"]
+            if (r["order"], r["grid"], r["hz"]) == (3, 144, 8)
+        ]
+        check([r["command"] for r in records] == ["untreated", "A1"], "Changed traces")
+        self.head(184, "The middle site, 192 m east and 72 m south")
+        self.text(
+            L,
+            205,
+            "Surface elevation (m)    /    cubic model, 144 × 144    /    8 samples per second",
+            9.5,
+            GREY,
+        )
+
+        def x(t):
+            return L + 26 + (t + 12) * (SPAN - 36) / 14
+
+        def y(h):
+            return 288 - 13.5 * h
+
+        wave = records[1]["waves"][1]
+        start, end = [wave[k] / 8 - 18 for k in ("start", "stop")]
+        self.rect(x(start), y(5), x(end) - x(start), y(-5) - y(5), LIGHT)
+        for h in (-4, -2, 0, 2, 4):
+            self.line(x(-12), y(h), x(2), y(h), GREY if h == 0 else LINE, 0.6)
+            self.text(L + 15, y(h) + 3, str(h), 9, GREY, REG, "right")
+        for t in range(-12, 3, 2):
+            self.text(x(t), 369, str(t), 9, GREY, REG, "center")
+        for record, color in zip(records, (GREY, RUST), strict=True):
+            if color == GREY:
+                self.c.setDash(3, 2)
+            curve = self.c.beginPath()
+            levels = record["levels"][1]
+            for index in range(48, 161):
+                draw = curve.moveTo if index == 48 else curve.lineTo
+                draw(x(index / 8 - 18), H - y(levels[index]))
+            self.c.setLineWidth(1.55)
+            self.c.setStrokeColor(HexColor(color))
+            self.c.drawPath(curve, stroke=1, fill=0)
+            self.c.setDash()
+        for name in ("crest", "trough"):
+            k = wave[name]
+            self.dot(x(k / 8 - 18), y(records[1]["levels"][1][k]), 3.2, RUST)
+        self.dot(L + 4, 386, 3, RUST)
+        self.text(L + 14, 389, "A1", 9.3, RUST, BOLD)
+        self.dot(L + 49, 386, 3, GREY)
+        self.text(L + 59, 389, "Unchanged", 9.3, GREY, BOLD)
+        self.text(
+            R,
+            389,
+            "Time from focus (s)   /   shading marks the complete A1 wave",
+            9.3,
+            GREY,
+            REG,
+            "right",
+        )
+        inner = [v["inner"] for v in q["forced"]["fine"] if v["word"] == 114]
+        self.paragraph(
+            414,
+            f"A1 lowers the sampled inner range from {inner[0]:.3f} to {inner[1]:.3f} m. Outside, waves newly reach 8 m at east coordinates 168, 192 and 216 m. The table gives crest-to-trough height at the middle site and counts new exceedances across all three.",
+            size=10.4,
+            leading=14.3,
+            until=449,
+        )
+        heights = q["outside_check"]["heights"]
+        rows = []
+        for key, label in [
+            ("linear", "Linear"),
+            ("quadratic", "Quadratic"),
+            ("coarse", "Cubic, 96 grid"),
+            ("cubic", "Cubic, 144 grid"),
+            ("step", "Half step, record at 8 Hz"),
+            ("dense", "Half step, record at 16 Hz"),
+        ]:
+            a, b = heights[key][1]
+            rows.append(
+                [
+                    label,
+                    f"{a:.4f}",
+                    f"{b:.4f}",
+                    f"{b - a:+.4f}",
+                    sum(u < 8 <= v for u, v in heights[key]),
+                ]
+            )
+        self.table(
+            462,
+            ["Model", "Before (m)", "A1 (m)", "Change (m)", "New sites"],
+            rows,
+            [0.332, 0.176, 0.144, 0.184, 0.164],
+            dy=24,
+            highlight=4,
+        )
+        self.paragraph(
+            647,
+            "The final two rows halve the step on the 144 grid. The first four use 8 Hz. At 144 the spatial cutoff is fixed.",
+            size=9.4,
+            leading=12.5,
+            until=662,
+        )
+        a, b = heights["linear"][1]
+        u, v = heights["cubic"][1]
+        self.note(
+            673,
+            "What pushed the middle wave over 8 m?",
+            f"The linear calculation already predicts a {b - a:.3f} m rise. Cubic propagation raises the untreated height by {u - a:.3f} m and adds only {v - u - (b - a):.3f} m to that rise. The quadratic model already crosses 8 m here. This comparison followed the failure and cannot isolate a particular interaction.",
+        )
+        self.c.showPage()
+
+    def move(self):
+        self.chapter(
+            "Repair after a failure",
+            "Fix one conflict and create another",
+            "Exclude A1 in state 114. Now 114 and 312 can share a report with no common action. Only the first gauge, G1, can restore the decision in a single move.",
+            "Linear pilot, then sampled cubic test   /   docs/relocation-plan.md   /   verification/after_check.py",
+        )
+        q = self.q
+        move = q["relocation"]
+        first = q["five"]["layouts"]["revised"]["sites_mm"][0]
+        last = move["sites_mm"]["demonstration"][0]
+        distance = math.sqrt(move["distance_squared_mm"]["demonstration"]) / 1000
+        sea = self.r["twins"]["sea"]
+        pair, triple = [114, 312], [129, 261, 518]
+        groups = q["repair_groups"]["groups"]
+        check(
+            pair in groups and triple in groups and len(groups) == 434,
+            "Unexpected conflict groups",
+        )
+
+        # Cancel the wave terms common to all states. Only differences enter the spreads.
+        def spreads(d):
+            x, y = [
+                (a + (b - a) * d / distance) / 1000 for a, b in zip(first, last, strict=True)
+            ]
+            parts = [0.0] * 10
+            for j, g in enumerate(sea["group"]):
+                angle = sea["kx"][j] * x + 75 * sea["omega"][j] + sea["phase"][j]
+                parts[g] += (
+                    4
+                    * sea["amplitude"][j]
+                    * math.cos(angle)
+                    * math.sin(sea["ky"][j] * y)
+                    * math.sin(sea["split"][j])
+                )
+            levels = {
+                w: sum(v for k, v in enumerate(parts) if w >> k & 1) for w in (*pair, *triple)
+            }
+
+            def gap(ids):
+                z = [levels[w] for w in ids]
+                return max(z) - min(z)
+
+            return gap(pair), gap(triple)
+
+        self.head(185, "Two of the 434 groups left unresolved by the other gauges")
+        self.text(
+            L,
+            205,
+            "Spread at G1 (m)   /   numerical preview along the straight path to the test location",
+            9.4,
+            GREY,
+        )
+
+        def x(d):
+            return L + 32 + d * (SPAN - 46) / distance
+
+        def y(z):
+            return 353 - (z - 1.03) * 840
+
+        self.rect(x(0), y(1.19), x(distance) - x(0), y(1.10) - y(1.19), LIGHT)
+        for z in (1.04, 1.10, 1.16):
+            self.text(L + 23, y(z) + 3, f"{z:.2f}", 9, GREY, REG, "right")
+            self.line(x(0), y(z), x(distance), y(z), GREY if z == 1.10 else LINE)
+        for d in range(7):
+            self.text(x(d), 368, str(d), 9, GREY, REG, "center")
+        series = [(i * distance / 200, *spreads(i * distance / 200)) for i in range(201)]
+        colors = [TEAL, RUST]
+        self.line(x(3), y(1.19), x(3), y(1.03), GREY, 0.65)
+        for j, color in enumerate(colors, 1):
+            curve = self.c.beginPath()
+            for i, row in enumerate(series):
+                draw = curve.moveTo if i == 0 else curve.lineTo
+                draw(x(row[0]), H - y(row[j]))
+            if j == 1:
+                self.c.setDash(6, 3)
+            self.c.setLineWidth(1.8)
+            self.c.setStrokeColor(HexColor(color))
+            self.c.drawPath(curve, stroke=1, fill=0)
+            self.c.setDash()
+            self.dot(x(3), y(spreads(3)[j - 1]), 3.5, color)
+        self.c.setDash(5, 2)
+        self.line(L, 386, L + 15, 386, TEAL, 1.8)
+        self.c.setDash()
+        self.text(L + 20, 389, "114 and 312", 9.4, TEAL, BOLD)
+        self.line(L + 94, 386, L + 109, 386, RUST, 1.8)
+        self.text(L + 114, 389, "129, 261 and 518", 9.4, RUST, BOLD)
+        self.text(
+            R,
+            389,
+            "Distance moved (m)    /    shaded region clears 1.10 m",
+            9.3,
+            GREY,
+            REG,
+            "right",
+        )
+        a, b = spreads(3)
+        check(a > 1.1 > b and min(spreads(distance)) > 1.1, "Move preview changed")
+        self.paragraph(
+            414,
+            f"At 3 m the pair clears the threshold ({a:.3f} m), but the triple can now share a report ({b:.3f} m). A separate proof rules out any single move of {move['lower_mm'] / 1000:.3f} m or less. A specific {math.sqrt(move['distance_squared_mm']['near']) / 1000:.6f} m move works with just four micrometres of certified margin.",
+            size=10.5,
+            leading=14.2,
+            until=456,
+        )
+        self.head(485, "Test the 6.182 m move with a larger margin")
+        self.paragraph(
+            506,
+            "Move G1 to (-289.500, 441.000) m. If the report could come from 114, keep the launch. If it could come from 312, use A2. The two triggers cannot share a report. Test every compatible state under each rule. Four states can activate either rule through different reports.",
+            size=10.4,
+            leading=14,
+            until=549,
+        )
+        summary = q["after_check"]
+        rows = []
+        for a, b in zip(summary["coarse"], summary["fine"], strict=True):
+            check(
+                a["trigger"] == b["trigger"]
+                and a["count"] == b["count"]
+                and not (a["failed"] or b["failed"]),
+                "Branch failures changed",
+            )
+            rows.append(
+                [
+                    str(a["trigger"]),
+                    "Keep" if a["command"] == "untreated" else a["command"],
+                    a["count"],
+                    f"{a['inner']:.3f}",
+                    f"{b['inner']:.3f}",
+                    f"{a['added']} / {b['added']}",
+                ]
+            )
+        self.table(
+            557,
+            ["Trigger", "Action", "Tests", "Inner 96 (m)", "Inner 144 (m)", "New 96 / 144"],
+            rows,
+            [0.125, 0.13, 0.12, 0.205, 0.21, 0.21],
+            dy=25,
+        )
+        self.paragraph(
+            649,
+            f"Inner columns show maximum sampled range. New counts cover the 628 sites. Of {summary['fields']} fields, {summary['overlap']} repeat earlier runs.",
+            size=9.4,
+            leading=12.5,
+            until=666,
+        )
+        self.note(
+            673,
+            "The 628 sites leave gaps",
+            f"Both rules passed the original tests across {summary['distinct']} states. A later 1 m survey in state 112 found 24 new exceedances under A2 on the 96 grid. At (156, -69) m the wave grew from 7.495 to 8.017 m. See the follow-up in docs/repair-test.md.",
+        )
+        self.c.showPage()
+
+    def patch(self):
+        self.chapter(
+            "Spatial resolution",
+            "What passed between the gauges?",
+            "At the closest survey point, A2 kept state 112 below 8 m on both original grids. A closer look at the surrounding 24 m square reveals the cost of that apparent success.",
+            "docs/repair-test.md   /   verification/patch.json   /   matched cubic simulations",
+        )
+        data = self.q["patch"]["records"]
+        for j, name in enumerate(("Unchanged", "A1   /   alternative", "A2   /   selected")):
+            x = L + j * 175
+            z = data[6 + j]["height"]
+            self.text(x, 187, name, 11, INK, BOLD)
+            for i, h in enumerate(z):
+                v = min(1, max(0, (h - 7.30) / 0.70))
+                rgb = [round(28 + 76 * v), round(50 + 145 * v), round(64 + 124 * v)]
+                col = "#DD6932" if h >= 8 else "#{:02x}{:02x}{:02x}".format(*rgb)
+                self.rect(x + i % 25 * 6.2, 201 + (24 - i // 25) * 6.2, 6.3, 6.3, col)
+            self.dot(x + 77.5, 278.5, 4.3, WHITE)
+            self.dot(x + 77.5, 278.5, 2.6, DARK)
+            self.text(x, 375, f"Centre   {z[312]:.4f} m", 10, GREY)
+            self.text(
+                x, 392, f"Peak      {max(z):.4f} m", 10, RUST if max(z) >= 8 else INK, BOLD
+            )
+        self.paragraph(
+            417,
+            "Grid 192 at 8 Hz. Each square represents one sample, 1 m apart. North is up. The dot marks the original survey point. Teal brightens toward 8 m. Orange marks heights of 8 m or more.",
+            size=10.2,
+            leading=14,
+            until=447,
+        )
+        rows = []
+        for key, i in [
+            ("96", 0),
+            ("144", 3),
+            ("192", 6),
+            ("192, half rate", 9),
+            ("192, 16 Hz", 9),
+        ]:
+            field = "thinned" if key.endswith("half rate") else "height"
+            base, alt, chosen = (data[k][field] for k in range(i, i + 3))
+            hits = sum(a < 8 <= b for a, b in zip(base, chosen, strict=True))
+            rows.append(
+                [key, f"{chosen[312]:.4f}", f"{max(chosen):.4f}", str(hits), f"{max(alt):.4f}"]
+            )
+        self.table(
+            456,
+            ["Grid", "A2 centre (m)", "A2 peak (m)", "New A2 sites", "A1 peak (m)"],
+            rows,
+            [0.22, 0.2, 0.19, 0.2, 0.19],
+            dy=24,
+            highlight=3,
+        )
+        self.paragraph(
+            622,
+            "Half rate retains alternate samples of the 16 Hz run. All other rows use 8 Hz except the last. Each comparison uses the same positions, phases and unchanged baseline within that run.",
+            size=9.6,
+            leading=13.3,
+            until=658,
+        )
+        self.note(
+            671,
+            "A counterexample survives refinement",
+            "The same 24 sites cross the threshold under A2 in every view, including 18 strictly inside the square. A1 adds none here. The patch was selected after seeing the closest call. This test cannot establish performance elsewhere.",
+        )
+        self.c.showPage()
+
+    def setup(self):
+        self.chapter(
+            "Instrument tolerances",
+            "When millimetres change the decision",
+            "Even with a perfect repeat launch, a gauge may be slightly misplaced or sample the pilot at the wrong instant. What would it take for a single rule to cover every permitted setup?",
+            "docs/installation.md   /   verification/setup_error.py   /   bounded pilot error only",
+        )
+        self.head(190, "A different sensor now sets the limit")
+        self.paragraph(
+            215,
+            "After moving G1, displacing G2 just 4 mm west lets states 48 and 824 produce the same report. A common clock delay of 0.25 ms does the same. At 55 cm reading error their acceptable actions are disjoint even under optimistic loss bounds.",
+            until=267,
+        )
+        self.head(307, "Three designs before the next simulation")
+        rows = []
+        for label in ("precise", "balanced", "extended"):
+            r = self.q["setup"]["layouts"][label]
+            rows.append(
+                [
+                    str(len(r["sites_mm"])),
+                    f"{r['error_um'] // 10000} cm",
+                    f"{r['mm'] // 10} cm",
+                    f"{r['us'] // 1000} ms",
+                    f"{r['minimum_um'] / 1e6:.6f}",
+                    f"{r['error_um'] / 5e5:.2f}",
+                ]
+            )
+        self.table(
+            328,
+            ["Gauges", "Reading", "Per axis", "Clock", "Spread (m)", "Must beat (m)"],
+            rows,
+            [0.14, 0.15, 0.15, 0.15, 0.2, 0.21],
+            dy=30,
+            highlight=2,
+        )
+        self.paragraph(
+            471,
+            "Each tolerance applies in both directions, independently at every gauge. Spread is the certified lower bound for the weakest conflict after position and time uncertainty. It must exceed twice the reading error. These tables disallow A1 in 114 and A2 in 112 in addition to the earlier exclusions.",
+            size=10.4,
+            leading=14.5,
+            until=530,
+        )
+        self.head(565, "Why a single addition cannot cover the gap")
+        self.paragraph(
+            589,
+            "The five retained sites can confuse five conflicting pairs and one triple under permitted setup errors. Even with perfect positioning, no single extra gauge can split all six. Two extra sites work, at (-126, 468) m and (468, 66) m.",
+            size=10.6,
+            leading=15,
+            until=647,
+        )
+        self.note(
+            663,
+            "One centimetre saves two instruments here",
+            "Hold position errors to 5 cm per axis and clock errors to 5 ms. Improving reading accuracy from 55 to 54 cm lets the original five moved-layout sites suffice. This count assumes those sites stay installed and the repeated launch follows the linear model with the stated exclusions.",
+        )
+        self.c.showPage()
+
+    def calibration(self):
+        self.chapter(
+            "Test selection",
+            "The experiment nobody picked by hand",
+            "Vetoing A2 in state 112 left the decision table workable. It also made A1 compulsory for many more possible reports. Adding uncertainty to the pilot uncovered another vulnerable case.",
+            "docs/installation.md   /   verification/calibration.py   /   state 920, survey site 394",
+        )
+        self.head(187, "Which states could force the use of A1?")
+        results = self.q["retest_check"]
+        for i, (key, title) in enumerate(
+            [
+                ("patch-five", "After the patch"),
+                ("balanced-five", "Reading error 54 cm"),
+                ("precise-five", "Reading error 53 cm"),
+                ("extended-seven", "Seven gauges"),
+            ]
+        ):
+            row = results["coarse"][key]
+            y = 219 + 26 * i
+            self.text(L, y, title, 10.6, INK, BOLD)
+            self.rect(L + 136, y - 9, row["count"] * 13, 10, TEAL)
+            self.text(L + 145 + row["count"] * 13, y, str(row["count"]), 10.6, TEAL, BOLD)
+            if 920 in row["failed"]:
+                self.text(R, y, "920 fails", 10.4, RUST, BOLD, "right")
+        self.paragraph(
+            337,
+            "The lists overlap. Grid 96 introduces a new high wave under A1 in state 920. The common report with state 144 makes that particular command essential under two of the installation assumptions. These two states were never paired in the original five-report test.",
+            size=10.5,
+            leading=14.4,
+            until=390,
+        )
+        self.head(415, "At the same point, two resolutions disagree")
+        rows = []
+        for grid, tag in ((96, "coarse"), (144, "fine")):
+            runs = [r for r in self.q["retest"][tag] if r["word"] == 920]
+            control, action = runs
+            before = action["worst"][1] if action["added"] else control["wide_max"]
+            check(
+                action["peak"] == 394 and (action["added"] == [394] or control["peak"] == 394),
+                "Unexpected 920 result",
+            )
+            rows.append(
+                [
+                    str(grid),
+                    f"{before:.6f}",
+                    f"{action['wide_max']:.6f}",
+                    "Yes" if action["added"] else "No",
+                ]
+            )
+        self.table(
+            434,
+            ["Grid", "Unchanged (m)", "A1 (m)", "New crossing"],
+            rows,
+            [0.15, 0.29, 0.25, 0.31],
+            dy=25,
+        )
+        self.paragraph(
+            534,
+            "The test only vetoes a newly high site. An already high wave can still get worse. We exclude a choice if either grid rejects it, then ask how tightly G2 must be positioned.",
+            size=10.5,
+            leading=14.4,
+            until=577,
+        )
+        rows = []
+        for key in ("balanced", "precise"):
+            data = self.q["setup"]["layouts"][key]
+            r = self.q["calibration"]["layouts"][key]
+            rows.append(
+                [
+                    str(data["error_um"] // 10000) + " cm",
+                    str(data["us"] // 1000) + " ms",
+                    str(r["pass_mm"]) + " mm",
+                    str(r["fail_mm"]) + " mm",
+                    str(data["mm"]) + " mm",
+                ]
+            )
+        self.table(
+            584,
+            ["Reading", "Clock", "G2 passes", "G2 fails", "Other gauges"],
+            rows,
+            [0.18, 0.16, 0.22, 0.2, 0.24],
+            dy=24,
+        )
+        self.note(
+            675,
+            "One calibration is enough for the updated table",
+            "The two adjacent whole-millimetre tolerances have different proof witnesses. One covers all allowed reports. The next admits a shared report with no action. This conclusion covers the stated errors and exclusions only.",
+        )
+        self.c.showPage()
+
+    def field_addition(self):
+        self.chapter(
+            "Irish buoy records",
+            "Five conflicts solved, 31 highs missed",
+            "Keep the latest local reading. Would one additional measurement resolve every conflict in earlier reports and improve decisions later? The first question has a clear answer at berth A.",
+            "Marine Institute, CC BY 4.0   /   docs/augmentation.md   /   verification/field_augmentation.py",
+        )
+        sites = self.q["field_addition"]["sites"]
+        self.head(189, "January and February 2022   /   design")
+        self.paragraph(
+            211,
+            "The target is reported significant wave height about an hour later. A normal call at 4 m or above misses a high. A precaution at 3 m or below is unnecessary. Allow ±5 cm error in each reading and compare two Irish AMETS berths.",
+            size=10.5,
+            leading=14.2,
+            until=252,
+        )
+        rows = []
+        for name, key in [("A", "amets_a"), ("B", "amets_b")]:
+            t = sites[key]["design"]
+            mean = next(v for v in t["candidates"] if v["sensor"] == "Mean")
+            rows.append(
+                [
+                    name,
+                    f"{t['worlds']:,}",
+                    t["residual"],
+                    f"< {50 * float(mean['twice_open_radius']):g} cm",
+                    t["recommended"] or "None",
+                ]
+            )
+        self.table(
+            265,
+            [
+                "Berth",
+                "Reports",
+                "Pairs left by local",
+                "Error on mean",
+                "Cheapest addition",
+            ],
+            rows,
+            [0.12, 0.15, 0.235, 0.245, 0.25],
+            dy=26,
+        )
+        self.paragraph(
+            365,
+            "The mean uses the three latest local reports. It resolves every training conflict at A. Neither the mean nor a partner reading available now or five minutes later suffices at B. This extends the earlier study on page 13 using the same archives.",
+            size=10.5,
+            leading=14.2,
+            until=402,
+        )
+        self.head(431, "March through August   /   outcomes at A")
+        t = sites["amets_a"]["scores"]["Mean"]
+        rule, reference = t["rule"], t["matched"]
+        check(
+            rule["issued"] == reference["issued"]
+            and rule["high"] == rule["correct_high"] + rule["missed"] + rule["abstained_high"],
+            "Different later denominators",
+        )
+        self.paragraph(
+            453,
+            f"Of {rule['scored']:,} eligible reports, {rule['outside']:,} fell outside every training interval. The rule made {rule['issued']:,} decisions. Compare persistence at a 3.5 m threshold on precisely those same occasions.",
+            size=10.5,
+            leading=14.2,
+            until=488,
+        )
+        self.table(
+            496,
+            ["Same issued reports", "Highs caught", "Highs missed", "Unneeded precautions"],
+            [
+                [label, f"{data['correct_high']:,}", data["missed"], data["unnecessary"]]
+                for label, data in [("Local + mean", rule), ("Persistence", reference)]
+            ],
+            [0.30, 0.20, 0.19, 0.31],
+            dy=26,
+        )
+        self.text(L, 616, f"{rule['abstained_high']} more highs", 24, RUST, BOLD)
+        self.text(
+            R,
+            615,
+            f"among the {rule['outside']:,} cases with no decision",
+            11,
+            INK,
+            BOLD,
+            "right",
+        )
+        self.paragraph(
+            640,
+            f"The full set contained {rule['high']} highs. Only {reference['high']} entered the matched comparison. Adjacent reports can describe the same weather system. These are counts of reports.",
+            size=10.5,
+            leading=14.2,
+            until=663,
+        )
+        self.note(
+            673,
+            "The tradeoff on later data",
+            "On matched reports, the rule avoided four unnecessary precautions at the cost of 28 more missed highs. Resolving every conflict within a finite archive does not guarantee coverage of another season. This retrospective test offers no operational warning threshold.",
+        )
+        self.c.showPage()
+
     def closure(self):
         self.chapter(
             "Reproduction",
@@ -1565,10 +2247,17 @@ class Book:
             self.transfer_control,
             self.triggers,
             self.ask,
+            self.five_fixed,
+            self.outside,
+            self.move,
+            self.patch,
+            self.setup,
+            self.calibration,
+            self.field_addition,
             self.closure,
         ):
             chapter()
-        check(self.no == 23, "missing report page")
+        check(self.no == 30, "missing report page")
         self.c.save()
         return self.buffer.getvalue()
 
@@ -1580,7 +2269,21 @@ def main():
     raw = (ROOT / "leviathan/web/evidence.js").read_text(encoding="utf8")
     data = json.loads(raw.removeprefix("const Study = ")[:-2])
     check(
-        {"startup", "survey", "policy", "redeploy"}.issubset(data["checks"]),
+        {
+            "startup",
+            "survey",
+            "policy",
+            "redeploy",
+            "five",
+            "placement",
+            "outside_wave",
+            "field_addition",
+            "after_check",
+            "patch",
+            "setup",
+            "calibration",
+            "retest_check",
+        }.issubset(data["checks"]),
         "missing launch records",
     )
     blob = Book(data).build()

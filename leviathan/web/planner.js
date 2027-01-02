@@ -521,6 +521,6 @@ const Planner = (() => {
       return { key, revised, blocked }
     })
   }
-  return { plan, parse, decide, cover, number, dec, tank, startup, challenge, alternatives }
+  return { plan, parse, decide, cover, number, dec, tank, startup, challenge, alternatives, groups, conflicts, integer }
 })()
 if (typeof module !== 'undefined') module.exports = Planner

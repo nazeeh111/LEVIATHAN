@@ -48,7 +48,11 @@ First reject traces whose whole range plus the two chord errors is too small to 
 
 ## How far can measurement precision go?
 
-For the 625-site, continuous-time problem with the 68 ms change, **four to six** fixed startup sensors are needed at 55 cm error. The upper bound constructs a six-point layout. To rule out three, assign integer weights to 47 pairs of worlds that require disjoint choices. Their total weight is 3,069,715. A sensor can separate a pair only if the elevation difference exceeds 1.10 m. For each of 294,912 surface cells, the checker bounds the sum of weights of pairs that could be separated anywhere inside. It is at most 1,000,002. Three sensors have total capacity at most 3,000,006. The interpolation and rounding arguments follow the [original continuous covering calculation](secondary-risk.md). This counting proof leaves four and five open.
+For the 625-site, continuous-time problem with the 68 ms change, the minimum at 55 cm error is **five or six** fixed startup sensors. The upper bound constructs a six-point layout. Two calculations establish the lower bound.
+
+The first rules out three. Assign integer weights to 47 pairs of worlds that require disjoint choices. Their total weight is 3,069,715. A sensor can separate a pair only if the elevation difference exceeds 1.10 m. For each of 294,912 surface cells, the checker bounds the sum of weights of pairs that could be separated anywhere inside. It is at most 1,000,002. Three sensors have total capacity at most 3,000,006. The interpolation and rounding arguments follow the [original continuous covering calculation](secondary-risk.md). This counting proof alone leaves four and five open.
+
+The [second calculation](placement.md#why-four-fixed-gauges-cannot-work) rules out four. It tracks 355 pairs that require disjoint actions here and in the combined 628-site menu. Each branch assigns a pair to one of four gauges and restricts that gauge to the cells in which the pair might be distinguishable. Every branch closes even at 53 cm error. It remains open whether five suffice for this 68 ms design.
 
 There is also a limit even with arbitrary numbers of startup sensors. Worlds 0 and 1 require different actions. Let $D$ be half the largest absolute difference between their initial surfaces at any one position. The [array checker](../verification/array_limit.py) gives
 
@@ -92,7 +96,15 @@ Subdivide otherwise. For one edit up to 412.320 ms, 48 supports yield 50 termina
 
 ### Access cost and placement
 
-When instruments must be specified in advance, a [common weighted bound](adaptive.md#what-if-we-move-the-gauges) excludes any three startup positions for both of the revised 628-site menus. Six suffice. Among those six particular positions, no fixed subset of five suffices. Reading them sequentially changes that optimum. An adaptive operator can always stop by the fifth request and cannot guarantee success in four. See [the strategy and its lower bound](adaptive.md).
+At ±0.55 m, the answer depends on which choices the operator makes before seeing the pilot.
+
+| Choices fixed before the pilot | What the proof establishes |
+|---|---|
+| One linear 628-site menu and the six sites listed above | All six readings are needed if the subset is fixed. [Sequential requests](adaptive.md) need exactly five in the worst case. |
+| One linear 628-site menu, with the freedom to install gauges anywhere | [Four positions fail](placement.md#why-four-fixed-gauges-cannot-work). Six work. The minimum for each menu is five or six. |
+| Both menus prepared, so the operator can choose A1, B1, A2, B2 or unchanged after the pilot | [Exactly five fixed positions](placement.md) are needed. The conclusion holds with or without the earlier exclusions from sampled cubic replays. |
+
+The last design allows a wider choice of actions than the timing minimization above. The exclusions matter. With just the one-pair menu and those exclusions, [state 5 has no allowed action](transfer-control.md#can-we-avoid-a-failure-by-changing-only-the-decision) even with perfect information. A [later test of the combined menu](repair-test.md) found a further failure in state 114.
 
 ## Reproduce or falsify the calculation
 
@@ -110,6 +122,8 @@ python -B verification/perfect_pair.py
 python -B verification/co_design.py
 python -B verification/single_pair.py
 python -B verification/joint.py
+python -B verification/five_gauges.py
+python -B verification/placement.py
 leviathan example dual.csv --scenario dual
 leviathan decide dual.csv --limit 8 --error 0.55 --by 0 --out decision.json
 python -B verification/panel.py dual.csv decision.json

@@ -8,6 +8,30 @@
 
 *Both seas produce exactly the same elevation at every point on a straight line, at every time. The circles mark the same target 72 m off that line. Shading marks the largest complete wave in each 36-second trace. The surfaces use tenfold vertical exaggeration.*
 
+## Which experiment could overturn the decision?
+
+A design can work on paper and still depend on a single bad assumption. Give LEVIATHAN a table of possible physical states, noisy measurements and acceptable actions. **Find essential tests** identifies every individual state and action whose failure would defeat the design. Each comes with sensor readings that would force the decision. This is a worst-case test of dependence, with no probabilities assigned.
+
+In the wave tank, one of those tests found a command that reduced the protected range from **5.09 to 4.27 m** while raising an outside wave from **7.71 to 8.23 m**. Moving a gauge changed every case in which that command was compulsory. A new rule passed both model grids at 628 locations. A denser survey then caught a second failure between the points.
+
+1. In **Experiments → When control fails**, switch the physics, jump from crest to trough and try moving the gauge 3 m. Two states become distinguishable while three others lose their common action.
+2. Explore **A failure between survey points**. Compare the original site with the largest wave and switch commands at the same location.
+3. In **Decide**, load **Five gauges · redesigned** and choose **Find essential tests**. Try the report for A1 in state 114. Repeat with **Move G1 · repeat test**, or bring [a new experiment](docs/indispensable.md).
+
+[Replay the failures](docs/repair-test.md) · [Challenge your own table](docs/indispensable.md) · [Check the installation bounds](docs/installation.md)
+
+## Where should a new gauge go?
+
+For a choice among four launch programs and an unchanged launch, **five fixed gauges are necessary and sufficient** in the stated model at ±55 cm reading error. Four fail anywhere in the continuous tank. An earlier five-gauge installation passes every pairwise test but leaves seven conflicting triples after numerical exclusions.
+
+![A 3 m survey grid misses every passing site at ±1.46 m. A 48-fold magnification reveals a verified sixth site between sampling points.](docs/figures/placement.png)
+
+Keeping those original five, the location of a single addition controls how precise it needs to be. In **Sensors → Place gauges**, try ±1.46 m, zoom in and move the crosshair. The [continuous placement proof](docs/placement.md) covers positions between pixels. The [objective comparison](docs/site-comparison.md) shows how estimating the sea and making a decision favor different sites.
+
+With a later layout and **unknown installation errors**, even a 4 mm displacement can defeat the nominal rule. [Better instrument accuracy can save two gauges](docs/installation.md). The demonstrations concern particular choices and equations in a repeatable tank.
+
+**Push the model until it breaks.** At ±54 cm of reading error and ±5 ms of pilot timing error, the original 10 cm installation allowance fails a later stress test. Keeping the other gauges as they are, the [updated calculation](docs/installation.md#the-new-simulation-changes-the-required-calibration) certifies ±80 mm per axis at G2. At ±81 mm it produces the same report in two states requiring different actions. Try **Last passing mm** and **First failing mm** in the lab.
+
 ## Which measurement should you ask for next?
 
 On 1,024 prepared seas, a decision can require **all six** startup gauges if you commit to a fixed list. Let each answer guide the next request, and **five are necessary and sufficient** in the same menu. The result includes a strategy covering every allowed report and an adversary that can defeat any four requests. All six gauges are still installed.
@@ -36,7 +60,7 @@ In a third-order simulation, one of the two-pair programs created new 8 m exceed
 
 ## Try it in two minutes
 
-Download the [release ZIP](https://github.com/nazeeh111/LEVIATHAN/archive/refs/tags/v0.2.0.zip) and open **LEVIATHAN.html** in a modern browser, or save the [single file](LEVIATHAN.html). On GitHub use **Download raw file** if you see source text. The instrument runs offline. It needs no account, API key or Python installation.
+Download the [release ZIP](https://github.com/nazeeh111/LEVIATHAN/archive/refs/tags/v0.3.0.zip) and open **LEVIATHAN.html** in a modern browser, or save the [single file](LEVIATHAN.html). On GitHub use **Download raw file** if you see source text. The instrument runs offline. It needs no account, API key or Python installation.
 
 1. In **Rogue wave laboratory**, play the two seas. Switch between Focus and Reflection, then move the probe away from the line. The displayed surface comes from the same 96 travelling waves as the numerical traces.
 2. In **Decide**, compare the two hidden seas and **Move the sensor**. Change the measurement from its sign to the full reading. Back in the designer, choose **Two commands · changed pilot**, then **Find a workable change**. See how precise the instruments would need to be. Under **Control**, compare the same 625 points before and after a launch.
@@ -57,6 +81,8 @@ A rule trained on one Brisbane day chose four extra readings from each short wav
 ## Bring a problem from your own lab
 
 The [decision designer](docs/planner.md) accepts a CSV of possible worlds, sensor intervals, measurement costs, arrival times and action losses. It finds the cheapest sufficient measurements, handles known outages and returns a common report that defeats every action when one exists. A second file tests the frozen design on new cases. Download a check and verify it with standard Python.
+
+Use [one additional reading](docs/augmentation.md) to ask what precision a new sensor would need. On a real Irish buoy archive, adding a three-reading mean resolved all five training conflicts. It missed 31 high outcomes on 4,943 later decisions, against three misses for persistence on the same cases. The lab displays this failed transfer alongside the design result.
 
 Try the [forced oscillator](docs/structure.md). Every pair of drives admits a common tuning, yet the three together can defeat every tuning. The [refinement algorithm](leviathan/refinement.py) isolates unrealistic combinations in a coarse physical model and recovers a cheaper early sensor in eight splits. Unfamiliar forcing phases then break the cheaper solution.
 
@@ -118,4 +144,4 @@ The first two files exercise the clock check and measurement selection on synthe
 - [Review log](docs/review.md) records findings that changed the conclusions. The [frontier notes](docs/frontier.md) compare the scope with related work.
 - [Contribute](CONTRIBUTING.md) with a counterexample, a stricter comparator or a reproducible study. [Citation metadata](CITATION.cff) covers the software.
 
-LEVIATHAN 0.2.0 is an experimental research release. Original software and documentation are available under the [MIT license](LICENSE). See the [source notices](docs/data.md) for observations and bundled materials.
+LEVIATHAN 0.3.0 is an experimental research release. Original software and documentation are available under the [MIT license](LICENSE). See the [source notices](docs/data.md) for observations and bundled materials.

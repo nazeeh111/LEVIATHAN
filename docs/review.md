@@ -40,7 +40,29 @@ An independent calculation checked the continuous cell bounds, six exclusions, s
 | Could a caller alter the certificate with a low decimal precision? | An embedded verifier inherited an ambient six-digit context in a counterexample. The three decision readers now use their own context. [Regression tests](../tests/test_review_bounds.py) also reject duplicate observations supplied as a sequence. |
 | Is the replacement necessary for every report? | The initial assumption was too strong. The eight states around trigger 846 also permit leaving the launch unchanged. Only A2 covers the union of [both trigger sets](ambiguity.md). |
 
+## What changed after the five-gauge review
+
+A second reading of the placement proof separated the individual linear menus from the pooled menu with exclusions. In particular, the one-pair menu alone can fail with complete information. A further review exposed two untested assumptions. A shift of a few millimetres in a different gauge invalidated the demonstration layout at its advertised reading error, and the change between two numerical grids at one survey position exceeded the remaining margin. The [installation bounds](installation.md) now include unknown offsets. The [denser survey](repair-test.md) found actual new crossings at previously unmeasured locations.
+
+After that failure, the four compulsory A1 states in the moved table became sixteen. A check of the three installation tables raised the union to 23 states. The [new simulation selection](retest-plan.md) covered all 13 missing from the earlier alternative comparison, including one with existing results. These tests do not exhaust other commands.
+
 All references to locations and times are conditional on the respective input files and numerical conventions. The field records contain no measurement of a launch intervention. No identified extreme was independently certified as an ocean event by these numerical checks.
+
+## Placement and repeat launches in 0.3
+
+The question changed twice. First, could a lab design the gauges and choose among both sets of timing revisions? Then, could a compulsory action fail under more detailed physics? The first question has an exact answer for the model. A single contrary example decided the second.
+
+| Challenge | Result and effect |
+|---|---|
+| Can four gauges work between the grid points? | A [continuous bound](placement.md) excludes every fixed set of four at ±0.53 m. Five work at ±0.55 m when both timing revisions are available. A review caught an important qualification. The five-to-six range for each individual 628-site menu applies to the **linear** case. The earlier exclusions leave the one-pair menu without an action in state 5. |
+| Are pairs enough to check the installed gauges? | The original five separate every incompatible pair after the earlier exclusions. Seven triples still defeat the decision. No one-gauge move fixes that layout. [Adding one](augmentation.md) can. |
+| Does an informative gauge resolve the decision? | Two [linear estimation objectives](site-comparison.md) each left four triples unresolved at ±0.55 m. Maximizing the variance of the reading resolved all seven, as did maximizing the weakest separation. At ±1.46 m no sampled centre worked, but a position between centres did. |
+| Can a different choice at the same report prevent the failure? | The [five compulsory reports](forced-plan.md) required 16 state and action checks per grid. Only A1 worked in the linear table for the report shared by 26, 114 and 312. In 114 it added three outside exceedances on both cubic grids. The failed choice stays in the original record. |
+| Did the cubic terms cause all three crossings? | In the [matched traces](repair-test.md), linear propagation already predicted higher waves at all three sites. The quadratic model crossed 8 m at two sites. At the third only the cubic calculations crossed. Comparing the two time steps at a common observation rate and then using every 16 Hz sample preserved those three cubic classifications. |
+| Did moving G1 remove the risk? | After excluding A1 in 114, a [separate test](relocation-plan.md) checked two report conditions across 24 states. All 28 decisions on each grid passed the sampled criteria. Seven previously high site and state combinations remained in the unchanged branch on each grid. This test leaves other reports open. |
+| Does resolving every conflict in a field archive improve later decisions? | At [AMETS A](augmentation.md#when-an-extra-reading-hurts), adding a recent mean resolved the five remaining training conflicts. On the same 4,943 later issues this rule missed 31 high outcomes and persistence missed three. The rule abstained on another 2,345 cases, including 57 high outcomes. |
+
+The first placement, the revised placement and the later move answer different questions. The impossibility of moving one original gauge applies to the original sites with the earlier exclusions. The successful move starts from a different five-gauge layout after one further exclusion. The simulations keep the linear pilot and use selected cases. Of the 54 fields in the first challenge and 70 after the move, 14 and 13 respectively overlap earlier calculations. [Recheck the field comparisons](reproduce.md#replay-the-failure-and-the-move).
 
 ## Reading the checks
 

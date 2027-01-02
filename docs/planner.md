@@ -40,11 +40,34 @@ The survey tables combine the same 1,024 pilot states with three possible action
 
 See the [coupled design](combined-design.md) for what has been proved and the [transfer study](transfer-control.md) for where the model changes. The `ceiling` example uses 0.645939 m in the rounded table. The others use 0.55 m. Enter a table directly with `#design/dual` or choose a survey case in **Decide**.
 
+## Compare five-gauge layouts
+
+These tables let the operator choose **either** timing revision after the pilot. The five possible actions are A1, B1, A2, B2 and unchanged. Use limit 8, error 0.55 m, deadline 0 and no outages. An exclusion raises a score to at least 8. Each row in this comparison is a separate problem.
+
+| Example | What to look for |
+|---|---|
+| `first-five` | The original five locations work in the linear model. |
+| `screened-five` | The earlier cubic exclusions leave seven conflicting triples at those locations. All incompatible pairs are separated. |
+| `add-sixth` | Keep those five locations and test G6 as a possible addition. |
+| `revised-five` | A different five locations work with the earlier exclusions. Choose A1 under **Compulsory report**. States 26, 114 and 312 could all give this report. |
+| `fault-five` | Excluding A1 in 114 leaves 114 and 312 with no common action despite a shared report. |
+| `near-five`, `moved-five` | Two different moves of G1 resolve the conflict. The follow-up cubic replays use only `moved-five`. |
+
+Open **Sensors → Place gauges** to try [other locations](placement.md) and compare [objectives for a new gauge](site-comparison.md). **Control → When control fails** shows [what happened to A1 in 114](repair-test.md). The five-gauge checks apply to the linear model and any listed exclusions. The nonlinear simulations challenge specific choices.
+
+## Keep the installed sensors and add one
+
+In **Which extra measurement would help?**, mark every candidate, enter the error on the new sensor and choose **Compare candidates**. All unmarked readings available by the deadline stay installed. The comparison tests each candidate separately. A lost response may include the new instrument. Check **Allowed error** carefully. Exactly at the displayed limit, conflicting states can share a reading.
+
+For `add-sixth`, select only G6 and try 1.46 m, then 1.461 m. The result changes even though the error on the installed sensors stays at 0.55 m. The ordinary panel solver applies a common error to every sensor. Use the [one-addition check](augmentation.md) for different allowances and its [independent reader](../verification/augmentation.py) for the saved result.
+
 ## Let the answer choose the next test
 
 **Ask one question at a time** searches for the lowest possible worst-case query cost using the sensors available by the deadline. Choose **Find a sequential strategy** on your own table or open `#design/veto2` for a checked example. Select **My readings** to answer only the queries requested. The cost includes lost responses. This assumes that reading an instrument takes no extra time and that the available sensors are already installed. [Check both the strategy and its lower bound](adaptive.md).
 
 **Test every possible report** works in the opposite direction. Give a world name, and optionally a second one, to find every state that could look like either of them. The lab searches for one action permitted across that whole union. It uses every available sensor and any allowed outages. [See the independent calculation and the paired simulations](ambiguity.md).
+
+For a different way to choose experiments, [find indispensable actions](indispensable.md) in your own table. Look for a report that leaves only one action and check which states could generate it. These cases give a simulator a precise target. A failure can invalidate a decision even if most states give the operator several options.
 
 ## Bring a new system
 
@@ -118,4 +141,4 @@ The [worked adapter](../scripts/refine.py) uses the Middle instrument and its ph
 
 ## Where to stop trusting a table
 
-A finite guarantee extends to an unfamiliar physical state only if the state belongs to a covered world and all the measurement and outcome bounds remain valid. If uncertainty is correlated, measurements are biased, the available controls change or observations arrive late, update the table. Where possible, derive outer bounds from governing equations and then test with a separate model. The [steady oscillator](structure.md) shows how to do that. The [Irish test](panel-trial.md) shows how badly a historical table can mislead.
+A finite guarantee extends to an unfamiliar physical state only if the state belongs to a covered world and all the measurement and outcome bounds remain valid. If uncertainty is correlated, measurements are biased, the available controls change or observations arrive late, update the table. Where possible, derive outer bounds from governing equations and then test with a separate model. The [steady oscillator](structure.md) shows how to do that. The [Irish test](panel-trial.md) and its [one-addition follow-up](augmentation.md#when-an-extra-reading-hurts) show how badly a historical table can mislead.

@@ -36,6 +36,14 @@ Impossibility under bounded perturbation connects to work on [adversarial risk](
 
 The contributions to check here are the particular constructions, numerical enclosures, counterexamples and reproducible combination of those techniques. Priority over all prior literature is unestablished. A shared information constraint in an oscillator and a wave tank is evidence for a common decision problem. It is insufficient evidence for a universal law of catastrophe formation.
 
+## When a good sensor still leaves the decision exposed
+
+[Javdani and colleagues](https://proceedings.mlr.press/v33/javdani14.html) study overlapping decision regions and use hyperedges to select Bayesian tests. That is close to the central idea here. One might know enough to choose a good action long before identifying the state. Our [individual deletion test](indispensable.md) asks the reverse question. Given fixed instruments, which particular loss of permission could defeat every possible reporting rule? It uses closed interval overlap, has no frequency model and gives explicit reports to replay. It does not establish how likely those reports are.
+
+The [site comparison](site-comparison.md) includes covariance criteria used in [sensor placement for state estimation](https://www.aimsciences.org/article/doi/10.3934/ammc.2026006). [Batou](https://doi.org/10.1016/j.jsv.2015.06.017) examines sensor and actuator position and orientation uncertainty in structural model updating. The [installation calculation](installation.md) asks a different question about the same practical difficulty. How much unknown gauge displacement and timing error can a decision absorb simultaneously, and can even the best single addition correct a shortfall?
+
+[Directional wave forecasting research](https://www.sciencedirect.com/science/article/pii/S0029801826031707) examines the space and time region in which a phase-resolving forecast meets an accuracy criterion. The [small-patch test](repair-test.md) is local to one launch. A decision passed at the closest survey site even as the same calculation exposed new exceedances metres away. Extending the sample grid can falsify a universal interpretation. Repeated passes on denser finite grids cannot certify it.
+
 ## The next discriminating tests
 
 1. Freeze a stream of high-rate heave with simultaneous directional spectra from previously unused stations. Record both sample end time and receipt time. Set the operator’s cost of a false alarm and minimum useful lead before opening the outcomes. Reserve complete storms and entire stations.
